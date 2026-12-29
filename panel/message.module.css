@@ -18,7 +18,7 @@
 }
 .question {
 	align-self: flex-end;
-	max-width: 84%;
+	max-width: min(84%, 30rem);
 	padding: 0.5rem 0.875rem;
 	background: var(--tone);
 	border-radius: 1rem;

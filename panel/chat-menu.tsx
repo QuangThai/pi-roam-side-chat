@@ -3,6 +3,9 @@ import { ForumIcon, HistoryIcon, Menu } from "@earendil-works/pi-roam/v1/web";
 import s from "./chat-menu.module.css";
 import type { PanelProps } from "./props.ts";
 
+/** The start of a text without the Markdown signs that say nothing on one line. */
+const plain = (text = "") => text.slice(0, 200).replace(/^[#>\s-]+|[`*]+/g, "");
+
 /** The session's other side chats, open or closed. Nothing to show with only one. */
 export function ChatMenu({ tabs, tab, select }: PanelProps) {
 	const others = tabs.filter((t) => t.id !== tab.id);
@@ -30,7 +33,7 @@ export function ChatMenu({ tabs, tab, select }: PanelProps) {
 										{t.closed ? "Reopen " : ""}
 										{t.title}
 									</span>
-									<small>{t.draft || t.turns.at(-1)?.content}</small>
+									<small>{plain(t.draft || t.turns.at(-1)?.content)}</small>
 								</span>
 							</Menu.Item>
 						))}

@@ -20,11 +20,14 @@
 	pointer-events: auto;
 	container-type: inline-size;
 }
-.frame[data-mini="true"] {
+.frame[data-layout="expanded"] {
+	border: 0;
+}
+.frame[data-layout="mini"] {
 	position: absolute;
 	border: 1px solid var(--edge);
 	border-radius: 14px;
-	box-shadow: var(--th-popup, 0 8px 28px #0002);
+	box-shadow: var(--th-popup, var(--semantic-shadow-popup));
 }
 .frame :focus-visible:not(textarea) {
 	outline: 2px solid var(--semantic-color-focus-ring);
@@ -115,11 +118,11 @@
 	background: var(--tone);
 	border-color: var(--edge);
 	color: var(--ink);
+	min-width: min(10rem, 100%);
+	flex-shrink: 0.25;
 }
 .tabs button.tab {
 	min-width: 0;
-	min-width: min(10rem, 100%);
-	flex-shrink: 0.25;
 	min-height: 0;
 	flex: 0 1 auto;
 	display: flex;
@@ -163,10 +166,10 @@
 	height: 0.875rem;
 }
 .tabs[data-single="true"] .tabBox {
+	min-width: 0;
 	background: transparent;
 	border-color: transparent;
 	max-width: 100%;
-	min-width: 0;
 }
 .tabs[data-single="true"] button.tab {
 	padding-inline-start: 0.25rem;
@@ -178,9 +181,6 @@
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
-}
-.space {
-	flex: 1;
 }
 /* Still answering. */
 .tab .dot {
@@ -199,6 +199,9 @@
 	from {
 		opacity: 0.35;
 	}
+}
+.space {
+	flex: 1;
 }
 .grip {
 	appearance: none;
@@ -259,7 +262,7 @@
 }
 @media (width < 48rem), (pointer: coarse) {
 	.frame {
-		--control-size: 2.5rem;
+		--control-size: 2.25rem;
 	}
 	.bar button {
 		min-height: 2.5rem;

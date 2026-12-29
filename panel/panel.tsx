@@ -28,7 +28,7 @@ export function Panel(p: PanelProps) {
 			className={s.frame}
 			aria-label="Side chat"
 			role="complementary"
-			data-mini={mini}
+			data-layout={layout}
 			style={
 				mini
 					? {
