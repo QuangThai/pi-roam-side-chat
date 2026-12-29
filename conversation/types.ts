@@ -19,4 +19,6 @@ export type Tab = {
 	closed: boolean;
 	scroll?: Place;
 };
+/** The floating window: its size, and its distance from the column's right and bottom edges. */
+export type Float = { right: number; bottom: number; width: number; height: number };
 export type Layout = "split" | "expanded" | "mini";

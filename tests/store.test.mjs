@@ -250,3 +250,15 @@ test("a long question gives a title that shows it was cut", async () => {
 	assert.match(tab().title, /^why very .*…$/);
 	store.dispose();
 });
+test("the floating window keeps its place and size while hidden", () => {
+	const { store } = setup();
+	store.open();
+	store.setLayout("mini");
+	const float = { right: 200, bottom: 90, width: 460, height: 400 };
+	store.setFloat(float);
+	store.hide();
+	store.open();
+	assert.equal(store.get().layout, "mini");
+	assert.deepEqual(store.get().float, float);
+	store.dispose();
+});

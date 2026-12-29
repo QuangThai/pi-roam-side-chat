@@ -95,8 +95,10 @@ export function Bridge({ where, focus, identity }: ComposerButtonProps & { ident
 							container={column}
 							focusKey={state.focusKey}
 							ratio={width}
+							float={state.float}
 							narrow={narrow}
 							resize={store.resize}
+							setFloat={store.setFloat}
 							setLayout={(next) => {
 								if (narrow && next === "split" && layout === "expanded") hide();
 								else store.setLayout(next);

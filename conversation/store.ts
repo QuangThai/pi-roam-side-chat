@@ -1,4 +1,4 @@
-import type { Layout, Place, Tab, Turn } from "./types.ts";
+import type { Float, Layout, Place, Tab, Turn } from "./types.ts";
 
 export type Message = Pick<Turn, "role" | "content">;
 export type Generate = (messages: Message[], signal: AbortSignal, onText: (full: string) => void) => Promise<void>;
@@ -8,6 +8,7 @@ type State = {
 	active: string;
 	layout: Layout;
 	ratio: number;
+	float: Float;
 	shown: boolean;
 	focusKey: number;
 };
@@ -20,6 +21,7 @@ const empty = (): State => ({
 	active: "",
 	layout: "split",
 	ratio: 45,
+	float: { right: 12, bottom: 12, width: 368, height: 512 },
 	shown: false,
 	focusKey: 0,
 });
@@ -171,6 +173,7 @@ export class SideStore {
 	resize = (n: number) => {
 		if (Number.isFinite(n)) this.update({ ratio: Math.max(25, Math.min(75, n)) });
 	};
+	setFloat = (float: Float) => this.update({ float });
 	/** No `place` means at the end, which moves as text arrives: reopen there. */
 	saveScroll = (key: string, place?: Place) => {
 		if (!place) this.scroll.delete(key);

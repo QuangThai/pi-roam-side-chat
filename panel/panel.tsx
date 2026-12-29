@@ -18,10 +18,10 @@ function FloatIcon() {
 }
 
 export function Panel(p: PanelProps) {
-	const { tab, layout, container } = p;
+	const { tab, layout, container, float: rect } = p;
 	const mini = layout === "mini";
 	const grow = layout === "split" || (p.narrow && mini);
-	const { frame, rect, reset, handle } = useFrame(p);
+	const { frame, reset, handle } = useFrame(p);
 	return (
 		// biome-ignore lint/a11y/useSemanticElements: a landmark already, as <aside> would be.
 		<div
@@ -114,7 +114,7 @@ export function Panel(p: PanelProps) {
 							<FloatIcon />
 						</Action>
 					)}
-					{/* One button in both states, so it keeps focus when pressed. With no room to split, X alone leaves full width. */}
+					{/* One button in both states, so a touch screen, where the composer takes no focus, keeps it here. With no room to split, X alone leaves full width. */}
 					{!(p.narrow && layout === "expanded") && (
 						<Action
 							label={grow ? "Expand to full width" : mini ? "Restore split view" : "Show session"}

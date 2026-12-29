@@ -1,4 +1,4 @@
-import { type KeyboardEvent, type PointerEvent, useRef, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, useRef } from "react";
 import type { PanelProps } from "./props.ts";
 
 type Drag = "move" | "size" | "split";
@@ -11,14 +11,8 @@ const arrows: Record<string, [number, number]> = {
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 
 /** Where the floating frame sits in its container, and the pointer and arrow keys that move or size it and the split. */
-export function useFrame({ container, ratio, resize }: PanelProps) {
+export function useFrame({ container, ratio, resize, float: rect, setFloat }: PanelProps) {
 	const frame = useRef<HTMLDivElement>(null);
-	const [rect, setRect] = useState({
-		right: 12,
-		bottom: 12,
-		width: 368,
-		height: 512,
-	});
 	const drag = useRef<{
 		x: number;
 		y: number;
@@ -32,13 +26,13 @@ export function useFrame({ container, ratio, resize }: PanelProps) {
 		return (dx: number, dy: number) => {
 			if (kind === "split") resize(ratio - (dx * 100) / Math.max(1, box.width));
 			else if (kind === "move")
-				setRect({
+				setFloat({
 					...rect,
 					right: clamp(right - dx, 0, box.width - current.width),
 					bottom: clamp(bottom - dy, 0, box.height - current.height),
 				});
 			else
-				setRect({
+				setFloat({
 					...rect,
 					width: clamp(current.width - dx, 276, box.width - right),
 					height: clamp(current.height - dy, 220, box.height - bottom),
@@ -69,6 +63,6 @@ export function useFrame({ container, ratio, resize }: PanelProps) {
 			},
 		};
 	}
-	const reset = () => setRect({ ...rect, right: 12, bottom: 12 });
-	return { frame, rect, reset, handle };
+	const reset = () => setFloat({ ...rect, right: 12, bottom: 12 });
+	return { frame, reset, handle };
 }

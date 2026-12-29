@@ -1,16 +1,18 @@
 import type { MainAgent } from "../conversation/main-agent.ts";
-import type { Layout, Place, Tab } from "../conversation/types.ts";
+import type { Float, Layout, Place, Tab } from "../conversation/types.ts";
 
 export interface PanelProps {
 	tabs: Tab[]; // includes closed tabs for history
 	tab: Tab;
 	layout: Layout;
 	ratio: number;
+	float: Float;
 	/** No room to split: full width is the only docked view. */
 	narrow: boolean;
 	container: HTMLElement;
 	focusKey: number;
 	resize(ratio: number): void;
+	setFloat(float: Float): void;
 	setLayout(layout: Layout): void;
 	select(id: string): void;
 	close(id: string): void;
