@@ -1,0 +1,120 @@
+import { Button } from "@earendil-works/elanor-react";
+import { ArrowDownwardIcon, ChatBubbleIcon } from "@earendil-works/pi-roam/v1/web";
+import { useLayoutEffect, useRef, useState } from "react";
+import { canContinue } from "../conversation/store.ts";
+import { Action } from "./action.tsx";
+import { Composer } from "./composer.tsx";
+import { Message, Waiting } from "./message.tsx";
+import type { PanelProps } from "./props.ts";
+import s from "./thread.module.css";
+
+export function Thread(p: PanelProps) {
+	const { tab } = p;
+	const viewport = useRef<HTMLDivElement>(null);
+	const follow = useRef(true);
+	const [away, setAway] = useState(false);
+	const [initial] = useState(tab.scroll);
+	const last = tab.turns.at(-1);
+	const reopen = p.tabs.filter((t) => t.closed).at(-1);
+	const resume = canContinue(tab);
+	function bottom() {
+		const el = viewport.current;
+		if (el) {
+			follow.current = true;
+			el.scrollTop = el.scrollHeight;
+			setAway(false);
+		}
+	}
+	useLayoutEffect(() => {
+		const el = viewport.current!;
+		el.scrollTop = initial ?? el.scrollHeight;
+		follow.current = el.scrollHeight - el.clientHeight - el.scrollTop < 36;
+		setAway(!follow.current);
+		const observer = new ResizeObserver(() => {
+			if (follow.current) el.scrollTop = el.scrollHeight;
+		});
+		observer.observe(el);
+		observer.observe(el.firstElementChild!);
+		return () => observer.disconnect();
+	}, [initial]);
+	return (
+		<>
+			{/* biome-ignore lint/a11y/useSemanticElements: a labelled region already, as <section> would be. */}
+			<div
+				className={s.history}
+				ref={viewport}
+				// biome-ignore lint/a11y/noNoninteractiveTabindex: it scrolls, so the keyboard has to reach it.
+				tabIndex={0}
+				role="region"
+				aria-label="Side chat messages"
+				onScroll={(e) => {
+					const el = e.currentTarget;
+					follow.current = el.scrollHeight - el.clientHeight - el.scrollTop < 36;
+					setAway(!follow.current);
+					p.saveScroll(tab.id, el.scrollTop);
+				}}
+			>
+				<div className={s.thread}>
+					{!last && !tab.busy && !tab.error && (
+						<div className={s.empty}>
+							<ChatBubbleIcon />
+							<strong>No messages yet</strong>
+							{reopen && (
+								<button type="button" title={reopen.title} onClick={() => p.select(reopen.id)}>
+									Reopen “{reopen.title}”
+								</button>
+							)}
+						</div>
+					)}
+					{tab.turns.map((turn) => (
+						<Message
+							key={turn.id}
+							turn={turn}
+							writing={turn === last && tab.busy}
+							main={p.main}
+							onSent={p.sentToMain}
+						/>
+					))}
+					{tab.busy && last?.role !== "assistant" && <Waiting />}
+				</div>
+			</div>
+			{/* biome-ignore lint/a11y/useSemanticElements: <output> is for a form's result. */}
+			<div role="status" className={s.sr}>
+				{tab.busy
+					? "Answering…"
+					: last?.stopped
+						? "Stopped"
+						: last?.role === "assistant" && !tab.error
+							? "Response complete"
+							: ""}
+			</div>
+			<div className={s.dock}>
+				{away && (
+					<div className={s.latest}>
+						<Action label="Jump to latest" run={bottom}>
+							<ArrowDownwardIcon />
+						</Action>
+					</div>
+				)}
+				{(tab.error || resume) && (
+					<div className={s.error} role="alert">
+						<span>{tab.error}</span>
+						{(resume || !last?.cut) && (
+							<Button
+								hierarchy="secondary"
+								disabled={tab.busy}
+								onClick={() => {
+									bottom();
+									p.retry();
+								}}
+							>
+								{resume ? "Continue" : "Retry"}
+							</Button>
+						)}
+					</div>
+				)}
+				<Composer {...p} onSend={bottom} />
+			</div>
+		</>
+	);
+}
