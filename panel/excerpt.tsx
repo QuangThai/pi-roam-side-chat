@@ -1,6 +1,6 @@
 import { Button, CopyButton, IconButton, TextArea } from "@earendil-works/elanor-react";
 import { AddIcon, CloseIcon, DescriptionIcon, Popover, usePopup } from "@earendil-works/pi-roam/v1/web";
-import { useState } from "react";
+import { type RefObject, useRef, useState } from "react";
 import { Action } from "./action.tsx";
 import s from "./excerpt.module.css";
 
@@ -40,7 +40,15 @@ export function Excerpt({ text, remove }: { text: string; remove?: () => void })
 	);
 }
 
-export function AddExcerpt({ add }: { add: (text: string) => void }) {
+/** Adding one moves on to `question`; closing goes back to the button. */
+export function AddExcerpt({
+	add,
+	question,
+}: {
+	add: (text: string) => void;
+	question: RefObject<HTMLElement | null>;
+}) {
+	const added = useRef(false);
 	const popup = usePopup();
 	const [text, setText] = useState("");
 	return (
@@ -50,7 +58,14 @@ export function AddExcerpt({ add }: { add: (text: string) => void }) {
 			</Popover.Trigger>
 			<Popover.Portal>
 				<Popover.Positioner side="top" align="start" sideOffset={10}>
-					<Popover.Popup className={s.popup}>
+					<Popover.Popup
+						className={s.popup}
+						finalFocus={() => {
+							const next = added.current ? question.current : true;
+							added.current = false;
+							return next;
+						}}
+					>
 						<Popover.Title>Add excerpt</Popover.Title>
 						<TextArea
 							rows={5}
@@ -74,6 +89,7 @@ export function AddExcerpt({ add }: { add: (text: string) => void }) {
 								disabled={!text.trim()}
 								onClick={() => {
 									add(text);
+									added.current = true;
 									setText("");
 									popup.onOpenChange(false);
 								}}

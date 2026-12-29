@@ -86,7 +86,7 @@ export function Composer({ onSend, ...p }: PanelProps & { onSend(): void }) {
 						}
 					}}
 				/>
-				<AddExcerpt add={p.addExcerpt} />
+				<AddExcerpt add={p.addExcerpt} question={input} />
 				<ModelLabel column={p.container} />
 				<span className={s.handoff}>{answered && <HandOff main={p.main} tab={tab} onSent={p.sentToMain} />}</span>
 				{tab.busy ? (
