@@ -1,63 +1,102 @@
 # Side Chat
 
-`quangthai.side-chat` · plugin cho Pi Roam **1.11.0**. Hỏi tiếp trong panel riêng, không gửi lượt hỏi vào chat chính. Mỗi câu hỏi gọi model của conversation và có thể tốn phí. Không cấp tool cho chat phụ.
+A side chat for [Pi Roam](https://www.npmjs.com/package/@earendil-works/pi-roam) **1.11.0** (`quangthai.side-chat`). Ask follow-up questions in a panel beside the main conversation without adding them to it, then hand the result to the main agent when you are ready.
 
-## Chạy thử riêng trên Windows
+Each question is a separate request to the conversation's model and may cost money. The side chat has no tools.
 
-Cần Git và Node 26.15.1 trở lên. Các lệnh dưới đây dùng `node` trong `PATH`; kiểm tra bằng `node --version`. Mở terminal trong thư mục project. Nếu checkout mới, chạy `npm ci` trước.
+## Features
+
+- **Side questions:** ask in a split, full-width or floating panel, with several chats in tabs.
+- **Excerpts:** select text in the main conversation and choose **Ask in side chat**, or paste text with **+**.
+- **Send to main chat:** send a single answer to the main conversation.
+- **Hand off:** give the main agent a request together with the side chat as context.
+- **Queue:** while the main agent is working, wait for its run to finish or send the message now.
+
+## Usage
+
+### Open and ask
+
+- Press **Ctrl+;** or choose **Side chat** in the **+** menu.
+- On a Pi with the [optional patch](#optional-btw-and-side-commands), type `/btw question` or `/side question`. The command alone opens the panel. If the current tab is busy or holds a draft, the question opens in a new tab.
+- **Enter** sends and **Shift+Enter** adds a line.
+- **Stop** ends only the side answer. A reply cut off part-way is kept, and **Continue** asks for the rest.
+
+### Send work to the main agent
+
+- The reply icon under an answer opens **Send to main chat** for that answer.
+- **Hand off** in the side composer sends a request with the side chat's discussion. An unsent draft becomes the request.
+- Both show the text first, let you edit the message, and send only after you confirm.
+- While the main agent is working, **Queue** delivers the message after the current run ends. **Send now** delivers it at the agent's next step.
+
+### Arrange the panel
+
+- Use the header buttons to switch between split, full-width and floating views.
+- Drag the divider, or focus it and use the arrow keys, to resize the panel.
+- Closing a tab that holds a conversation or a draft keeps it. Reopen it from **Other side chats**, or press **Ctrl+;** after closing the last tab.
+
+## Optional `/btw` and `/side` commands
+
+Pi Roam 1.11.0 has no public hook that can hold back a command before it is submitted. `patches/pi-roam-1.11.0.patch` adds one to Pi's composer.
+
+> [!WARNING]
+> Use `/btw` and `/side` only when Pi suggests them as you type. Without the patch, Pi sends them to the main agent as ordinary messages.
+
+The lab below checks Pi's version and file hashes, then patches its own copy. It never changes your installed Pi. Check the patch again whenever you upgrade Pi.
+
+## Privacy and limits
+
+- **Context:** each tab takes a snapshot of the main conversation when it is created: at most 100 recent messages and 64,000 characters, found within the latest 1,000 entries. It holds your own messages and finished answers, without tool output, reasoning or expanded files. Open a new tab for fresh context.
+- **Redaction:** values that look like passwords or keys are replaced with `[redacted]`. This cannot catch every secret.
+- **Provider:** every question sends the snapshot and a bounded part of the side chat to the model provider, whose retention policy applies.
+- **Requests:** at most 128,000 characters and 64 messages in, 8,192 tokens out (fewer if the model allows fewer), 180 seconds, and four concurrent questions per worker.
+- **Storage:** side chats live in memory. Reloading the page or leaving the session can lose them. Pi stores task metadata and usage, but not the text of side questions or answers.
+- **Messages to main:** these are ordinary messages from you. They are saved in the session, and the main agent may use its tools to act on them. A hand-off carries up to about 60,000 characters of the most recent discussion.
+- **Not supported:** files, images, voice input and slash commands inside the panel. Only Pi Roam 1.11.0 is supported.
+
+## Development
+
+You need Git and Node.js 26.15.1 or later.
+
+```sh
+npm ci
+npm run check     # TypeScript, Biome and Pi's plugin check
+npm test
+npm run format    # Apply Biome's fixes
+```
+
+`plugin check` prints one expected warning about the hyphen in `side-chat`.
+
+### Run the lab
+
+The lab is a separate, patched Pi in `.lab/`, on port 18465. It does not use your default Pi's settings, accounts or models.
 
 ```sh
 npm run lab -- start
-# Khi dùng xong:
+npm run lab -- apply    # Copy your changes into the running lab
 npm run lab -- stop
 ```
 
-Lệnh start in link đăng nhập cá nhân. Không chia sẻ link. Đây là Pi riêng ở `.lab/pi`, cổng 18465, không dùng cấu hình, tài khoản hay model của Pi mặc định. Thiết lập provider thử nghiệm trong Pi riêng và bắt đầu một chat chính trước. `npm run lab -- apply` chép lại toàn bộ plugin vào lab (xóa bản chép cũ) rồi áp dụng; sửa patch thì dừng lab và tạo lại `.lab/release` trước. Không commit `.lab`.
+`start` prints a personal sign-in link; do not share it. Set up a model provider in the lab and start a main conversation before you open a side chat. After changing the patch, stop the lab and delete `.lab/release` so that it is rebuilt.
 
-**Quan trọng:** Pi Roam 1.11.0 chưa cung cấp hook công khai để giữ lệnh trước `submit`. Lab kiểm tra phiên bản và SHA-256 rồi vá **bản sao** Composer và quote chip, không sửa bản đang chạy. Nếu chỉ cài plugin trên Pi gốc, mở panel bằng mục **Side chat** trong menu **+** hoặc phím **Ctrl+;**. Trên Pi gốc, gõ `/` không gợi ý `btw` và `side`. Khi không thấy gợi ý, **không gõ `/btw` hay `/side`**: Pi gốc sẽ gửi nội dung như tin nhắn thường. Cần kiểm tra lại bản vá khi nâng cấp Pi. Script lab không thay đổi Pi mặc định. Trên máy phát triển, bản cài default đã được vá riêng và kiểm tra sau restart. Xem `docs/verification/default.md`.
-
-## Thao tác
-
-- Trong session đã có composer, gõ `/btw câu hỏi` hoặc `/side câu hỏi` trên bản đã vá. Chọn gợi ý chỉ điền lệnh. Lệnh trống mở panel. Nếu tab đang bận hoặc còn nháp, câu hỏi mới mở tab khác.
-- Bôi đen đoạn trả lời chính → **Ask in side chat**. Trong panel, **+** thêm văn bản, chọn **Excerpt** để xem trước, × gỡ trích đoạn. 
-- Chuyển sang chat chính: nút ↩ dưới câu trả lời (**Send to main chat**) gửi riêng câu đó; **Hand off** ở ô nhập gửi yêu cầu kèm toàn bộ side chat cho Main Agent. Cả hai luôn mở hộp xem trước, sửa được, và chỉ gửi khi bấm **Send**. Khi Main Agent đang chạy, chọn **Queue** (chờ chạy xong) hoặc **Send now** (nhận ở bước kế tiếp).
-- Kéo vạch chia, dùng phím mũi tên khi focus vạch, hoặc bấm nút mở rộng, thu nhỏ hoặc trở về chia đôi trên thanh tiêu đề. Enter gửi, Shift+Enter xuống dòng. Stop dừng riêng nhánh. Câu trả lời bị ngắt giữa chừng được giữ lại; **Continue** hỏi tiếp phần còn thiếu. Đóng tab không xóa; mở lại qua nút **Other side chats** hoặc Ctrl+; sau khi đóng tab cuối.
-- Chỉ giữ lịch sử trong bộ nhớ của composer. Reload hoặc rời session có thể mất lịch sử. Pi thay cây giao diện khi qua ngưỡng mobile: chuyển dữ liệu tạm giữa hai lần mount cùng người/session/conversation trong 1,5 giây; hủy request cũ khi unmount. Không tự gửi lại.
-
-## Giới hạn và riêng tư
-
-- Chốt ngữ cảnh lúc tạo tab: tối đa 100 tin nhắn gần nhất, 64.000 ký tự, lời người dùng hiện tại và câu trả lời hoàn tất. Đọc lùi qua các tool entry, tối đa 1.000 entry. Bỏ tool, reasoning và tệp mở rộng. Giá trị giống mật khẩu hoặc khóa được thay bằng `[redacted]`, phần còn lại của tin nhắn vẫn gửi. Bộ lọc không đảm bảo loại mọi bí mật. Mỗi lượt gửi lại snapshot và lịch sử nhánh có giới hạn cho provider; chính sách lưu của provider vẫn áp dụng. Mở tab mới để lấy context mới.
-- Giới hạn payload 128.000 ký tự, 64 messages, 8.192 token đầu ra hoặc thấp hơn theo model, 180 giây, 4 tác vụ cùng lúc/worker. Durable có metadata tác vụ và usage; không ghi lời hỏi/đáp vào task input/output. Nội dung gửi sang chat chính là tin nhắn thật của bạn: được lưu trong session và Main Agent có thể dùng tool để làm theo. Hand off giữ tối đa 60.000 ký tự thảo luận gần nhất.
-- Chưa có thư mục/ảnh, mic, menu plugin hay danh mục slash command bên trong panel như Claude Desktop. Không cam kết tương thích các bản Pi khác. Layout dựa vào `[data-transcript]` và dock hiện tại, không scrape DOM để lấy ngữ cảnh model.
-
-## Cấu trúc thư mục
+### Project structure
 
 ```text
-plugin.json  plugin.ts      manifest và tên plugin
-server.ts  web.tsx  worker.ts   ba điểm vào mà Pi nạp
-contract.ts                 giao thức giữa trang và worker, được `exports`
-panel/                      giao diện: khung, tab, menu, tin nhắn, ô nhập, trích đoạn
-conversation/               trạng thái các tab, ngữ cảnh từ chat chính, lọc bí mật, gọi worker
-host/                       phần gắn vào Pi: lệnh `/`, menu +, phím tắt, cột hội thoại, đoạn bôi đen
-backend/                    gọi model trong worker
-patches/  scripts/          bản vá Composer, lab và công cụ kiểm tra
-tests/  docs/               kiểm thử; tài liệu và ảnh kiểm tra cục bộ
+plugin.json  plugin.ts          plugin manifest and identity
+server.ts  web.tsx  worker.ts   entry points loaded by Pi
+contract.ts                     protocol between the page and the worker
+panel/                          panel, tabs, messages, composer and confirmations
+conversation/                   tab state, context, redaction and main-agent delivery
+host/                           integration with Pi's layout, menu, shortcut and commands
+backend/                        model requests
+patches/                        optional composer patch
+scripts/                        lab and plugin-check helpers
+tests/                          automated tests
 ```
 
-Pi chỉ tìm các file điểm vào, `plugin.ts` và `plugin.json` ở thư mục gốc. Thêm thư mục mã mới thì thêm tên vào `scripts/lab.mjs`. CSS của mỗi phần nằm cạnh component; các rule cùng tác động lên một phần tử phải ở chung file vì thứ tự giữa các file không được đảm bảo.
+Pi finds the entry points, `plugin.ts` and `plugin.json` only in the root folder. When you add a source folder, also add it to `scripts/lab.mjs`. Keep each component's CSS beside it, and keep rules for the same element in one file, because the order between files is not guaranteed.
 
-## Kiểm tra
+See [DESIGN.md](DESIGN.md) for the interface and [CHANGELOG.md](CHANGELOG.md) for changes.
 
-```sh
-npm run check     # TypeScript, Biome và pi-roam plugin check
-npm test
-npm run format    # Biome sửa định dạng
-```
+## License
 
-`plugin check` có một cảnh báo về dấu gạch trong tên `side-chat`; đó là kết quả đã biết.
-
-`DESIGN.md` mô tả giao diện, `CHANGELOG.md` ghi thay đổi. `docs/references/pi-roam-btw.html` là tài liệu gốc cục bộ (không đưa vào Git). `docs/verification/` (cũng cục bộ) lưu ảnh chạy thật trong Chromium với provider giả lập chỉ dùng dữ liệu mẫu. Kiểm thử trực tiếp: câu hỏi màu → `/btw` → bảng → follow-up, đổi kích thước màn hình, Stop, đóng/mở lại, chuyển trích đoạn, `/side` trong lúc main đang trả lời. Đã thử một câu hỏi trên model thật ở Pi default. Chưa kiểm thử SSH, nhiều người đồng thời hoặc mọi cấu hình theme.
-
-## Giấy phép
-
-[MIT](LICENSE).
+[MIT](LICENSE)
