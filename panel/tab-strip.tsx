@@ -27,7 +27,10 @@ export function TabStrip({ tabs, tab, layout, ratio, close }: PanelProps) {
 							title={t.title}
 							aria-keyshortcuts="Delete"
 							onKeyDown={(e) => {
-								if (e.key === "Delete") close(t.id);
+								if (e.key !== "Delete") return;
+								// The focus moves to the composer, which would take this key press as well.
+								e.preventDefault();
+								close(t.id);
 							}}
 						>
 							<span>{t.title}</span>

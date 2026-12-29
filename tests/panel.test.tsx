@@ -158,7 +158,15 @@ it("offers only tabs in the tab list, and closes them with Delete or a named but
 			assert.equal(button.getAttribute("aria-hidden"), "true");
 		await user.click(await screen.findByRole("button", { name: "Close Side chat" }));
 		(await screen.findByRole("tab", { name: "Second" })).focus();
+		let prevented = false;
+		const onKey = (e: KeyboardEvent) => {
+			prevented = e.defaultPrevented;
+		};
+		window.addEventListener("keydown", onKey);
 		await user.keyboard("{Delete}");
+		window.removeEventListener("keydown", onKey);
+		// Closing moves the focus to the composer, where the same key press would delete from the draft.
+		assert.ok(prevented);
 		await user.click(list.querySelectorAll<HTMLElement>("button:not([role=tab])")[1]);
 		assert.deepEqual(closed, ["t", "u", "u"]);
 	}));
