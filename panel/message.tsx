@@ -40,7 +40,8 @@ const Answer = memo(function Answer({ text, writing }: { text: string; writing: 
 	);
 });
 
-export function Message({
+/** Redrawn only for its own turn: typing a draft or streaming another answer leaves it alone. */
+export const Message = memo(function Message({
 	turn,
 	writing,
 	main,
@@ -81,7 +82,7 @@ export function Message({
 			{(stopped || cut) && <small className={s.muted}>{cut ? "Incomplete reply" : "Stopped"}</small>}
 		</article>
 	);
-}
+});
 export function Waiting() {
 	return (
 		<span className={s.wait} aria-hidden="true">

@@ -1,7 +1,7 @@
 import { createPortal } from "@earendil-works/pi-roam/v1/web";
 import { usePaneShown } from "@earendil-works/pi-roam/v1/web/layout";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
-import { useRef, useSyncExternalStore } from "react";
+import { useCallback, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { useMainAgent } from "../conversation/main-agent.ts";
 import type { Tab } from "../conversation/types.ts";
 import { useSideStore } from "../conversation/use-side-store.ts";
@@ -46,6 +46,12 @@ export function Bridge({ where, focus, identity }: ComposerButtonProps & { ident
 		// Full width covers the main chat, where the message just went.
 		if (layout === "expanded") hide();
 	}
+	// One function for the panel's life, so that a keystroke doesn't redraw every message that holds it.
+	const latest = useRef(sentToMain);
+	useLayoutEffect(() => {
+		latest.current = sentToMain;
+	});
+	const onSentToMain = useCallback((handedOff?: Tab) => latest.current(handedOff), []);
 	return (
 		<>
 			<span hidden data-side-launch="" ref={button} className={s.anchor} />
@@ -109,7 +115,7 @@ export function Bridge({ where, focus, identity }: ComposerButtonProps & { ident
 							retry={store.retry}
 							saveScroll={store.saveScroll}
 							main={main}
-							sentToMain={sentToMain}
+							sentToMain={onSentToMain}
 						/>
 					</div>,
 					column,
