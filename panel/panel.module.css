@@ -90,7 +90,8 @@
 	padding: 0;
 	box-shadow: none;
 }
-/* Titles fade where the row goes on. The scroll itself drives it; without support the row just ends. */
+/* Titles fade where the row goes on. The scroll itself drives it; without support the row just ends.
+ * Only while the row overflows: a browser may keep the last fade once there is nothing to scroll. */
 @property --before {
 	syntax: "<length>";
 	inherits: false;
@@ -102,7 +103,7 @@
 	initial-value: 0px;
 }
 @supports (animation-timeline: scroll()) {
-	.bar .tabs {
+	.bar .tabs[data-crowded="true"] {
 		scroll-padding-inline: 1.5rem;
 		mask: linear-gradient(to right, transparent, #000 var(--before), #000 calc(100% - var(--after)), transparent);
 		animation: edges linear both;
@@ -325,6 +326,9 @@
 	}
 	.tabBox:not([data-active]) {
 		display: none;
+	}
+	.bar .tabs[data-crowded="true"] {
+		animation: none;
 	}
 	.tabBox[data-active] {
 		min-width: 0;

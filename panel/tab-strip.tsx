@@ -4,16 +4,39 @@ import { useLayoutEffect, useRef } from "react";
 import s from "./panel.module.css";
 import type { PanelProps } from "./props.ts";
 
-export function TabStrip({ tabs, tab, layout, ratio, close }: PanelProps) {
+type Crowding = {
+	/** Whether some tabs are out of view. */
+	crowded: boolean;
+	setCrowded: (crowded: boolean) => void;
+};
+
+export function TabStrip({ tabs, tab, close, crowded, setCrowded }: PanelProps & Crowding) {
+	const list = useRef<HTMLDivElement>(null);
 	const active = useRef<HTMLSpanElement>(null);
 	const open = tabs.filter((t) => !t.closed);
-	// biome-ignore lint/correctness/useExhaustiveDependencies: each of these can move the active tab out of view.
+	const ids = open.map((t) => t.id).join();
+	// The row can overflow because it narrows or because a tab in it grows. Either can move the open tab out of view.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: new tabs need observing, and another open tab showing.
 	useLayoutEffect(() => {
-		active.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
-	}, [tab.id, tab.title, layout, ratio, open.length]);
+		const row = list.current!;
+		const titles = [...row.querySelectorAll<HTMLElement>("[role=tab]")];
+		const observer = new ResizeObserver(() => {
+			// A narrow panel draws only the open tab. Under a pixel of overflow is rounding.
+			setCrowded(row.scrollWidth - row.clientWidth > 1 || titles.some((title) => !title.offsetWidth));
+			active.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+		});
+		for (const box of [row, ...titles]) observer.observe(box);
+		return () => observer.disconnect();
+	}, [ids, tab.id, setCrowded]);
 	return (
 		<>
-			<Tabs.List data-single={open.length === 1} className={s.tabs} aria-label="Side chats">
+			<Tabs.List
+				ref={list}
+				data-single={open.length === 1}
+				data-crowded={crowded}
+				className={s.tabs}
+				aria-label="Side chats"
+			>
 				{open.map((t) => (
 					<span
 						key={t.id}

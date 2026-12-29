@@ -11,7 +11,8 @@ Made for Pi Roam 1.11.0.
 - Ask follow-ups in a panel beside the main conversation. Each question is a separate request to the conversation's
   model, without tools, and adds nothing to the main transcript.
 - Open it from **Side chat** in the + menu or with Ctrl+;. On a Pi with the optional patch, also with `/btw` and `/side`.
-- Keep several side chats in tabs. Closing a tab that holds a conversation or a draft keeps it in **Other side chats**.
+- Keep several side chats in tabs. Closing a tab that holds a conversation or a draft keeps it in **Other side chats**,
+  a button that appears when a chat is closed or its tab is out of view.
 - Show the panel split, expanded or floating. It opens again in the layout and at the place you left. Drag it or use the arrow keys to move and resize it.
 - Attach excerpts: select text in the main conversation and choose **Ask in side chat**.
 - **Hand off** sends a request with the whole side chat for the main agent to act on. It shows the text first and sends

@@ -6,10 +6,10 @@ import type { PanelProps } from "./props.ts";
 /** The start of a text without the Markdown signs that say nothing on one line. */
 const plain = (text = "") => text.slice(0, 200).replace(/^[#>\s-]+|[`*]+/g, "");
 
-/** The session's other side chats, open or closed. Nothing to show with only one. */
-export function ChatMenu({ tabs, tab, select }: PanelProps) {
+/** The session's other side chats, open or closed. Not shown while the tab row already shows them all. */
+export function ChatMenu({ tabs, tab, select, crowded }: PanelProps & { crowded: boolean }) {
 	const others = tabs.filter((t) => t.id !== tab.id);
-	if (!others.length) return null;
+	if (!others.some((t) => crowded || t.closed)) return null;
 
 	return (
 		<Menu.Root>

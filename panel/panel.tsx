@@ -1,5 +1,6 @@
 import { Tabs } from "@earendil-works/elanor-react";
 import { AddIcon, CloseIcon, DockToRightIcon, OpenInFullIcon } from "@earendil-works/pi-roam/v1/web";
+import { useState } from "react";
 import { Action } from "./action.tsx";
 import { ChatMenu } from "./chat-menu.tsx";
 import s from "./panel.module.css";
@@ -22,6 +23,7 @@ export function Panel(p: PanelProps) {
 	const mini = layout === "mini";
 	const grow = layout === "split" || (p.narrow && mini);
 	const { frame, reset, handle } = useFrame(p);
+	const [crowded, setCrowded] = useState(false);
 	return (
 		// biome-ignore lint/a11y/useSemanticElements: a landmark already, as <aside> would be.
 		<div
@@ -103,12 +105,12 @@ export function Panel(p: PanelProps) {
 							⠿
 						</button>
 					)}
-					<TabStrip {...p} />
+					<TabStrip {...p} crowded={crowded} setCrowded={setCrowded} />
 					<Action label="New side chat" run={p.create}>
 						<AddIcon />
 					</Action>
 					<span className={s.space} />
-					<ChatMenu {...p} />
+					<ChatMenu {...p} crowded={crowded} />
 					{!mini && (
 						<Action label="Minimize to floating window" run={() => p.setLayout("mini")}>
 							<FloatIcon />

@@ -8,6 +8,7 @@ import type { MainAgent } from "../conversation/main-agent.ts";
 import type { Place, Tab } from "../conversation/types.ts";
 import { useColumnLayout, useReturnFocus } from "../host/column.ts";
 import { useTranscriptSelection } from "../host/selection.ts";
+import { ChatMenu } from "../panel/chat-menu.tsx";
 import { Composer } from "../panel/composer.tsx";
 import { Excerpt } from "../panel/excerpt.tsx";
 import { HandOff } from "../panel/hand-off.tsx";
@@ -154,7 +155,7 @@ it("offers only tabs in the tab list, and closes them with Delete or a named but
 		const props = { tab, tabs: [tab, other], close: (id: string) => closed.push(id) } as unknown as PanelProps;
 		render(
 			<Tabs.Root value={tab.id}>
-				<TabStrip {...props} />
+				<TabStrip {...props} crowded={false} setCrowded={() => {}} />
 			</Tabs.Root>,
 		);
 		const list = await screen.findByRole("tablist");
@@ -173,6 +174,73 @@ it("offers only tabs in the tab list, and closes them with Delete or a named but
 		assert.ok(prevented);
 		await user.click(list.querySelectorAll<HTMLElement>("button:not([role=tab])")[1]);
 		assert.deepEqual(closed, ["t", "u", "u"]);
+	}));
+
+it("shows Other side chats only for a chat the tab row does not show", () =>
+	withPage(async ({ render, screen }) => {
+		const other = { ...tab, id: "u", title: "Second" };
+		const rows: [Tab[], boolean][] = [
+			[[tab], true],
+			[[tab, other], false],
+			[[tab, other], true],
+			[[tab, { ...other, closed: true }], false],
+		];
+		render(
+			<ul>
+				{rows.map(([tabs, crowded], i) => (
+					<li key={String(i)}>
+						<ChatMenu {...({ tab, tabs } as unknown as PanelProps)} crowded={crowded} />
+					</li>
+				))}
+			</ul>,
+		);
+		const items = await screen.findAllByRole("listitem");
+		assert.deepEqual(
+			items.map((item) => item.querySelector("button") !== null),
+			[false, false, true, true],
+		);
+	}));
+
+it("counts tabs as out of view when the row overflows or draws only the open one", () =>
+	withPage(async ({ render, screen }) => {
+		Element.prototype.scrollIntoView = () => {};
+		// Elanor's tab list observes sizes too.
+		const observers: ((entries: []) => void)[] = [];
+		const before = Object.getOwnPropertyDescriptor(globalThis, "ResizeObserver")!;
+		const Observer = class {
+			constructor(run: (entries: []) => void) {
+				observers.push(run);
+			}
+			observe() {}
+			unobserve() {}
+			disconnect() {}
+		};
+		Object.defineProperty(globalThis, "ResizeObserver", { configurable: true, value: Observer });
+		try {
+			const seen: boolean[] = [];
+			const props = { tab, tabs: [tab, { ...tab, id: "u" }] } as unknown as PanelProps;
+			render(
+				<Tabs.Root value={tab.id}>
+					<TabStrip {...props} crowded={false} setCrowded={(crowded) => seen.push(crowded)} />
+				</Tabs.Root>,
+			);
+			const row = await screen.findByRole("tablist");
+			const titles = await screen.findAllByRole("tab");
+			const measure = (content: number, second: number) => {
+				const sizes: [Element, string, number][] = [
+					[row, "clientWidth", 200],
+					[row, "scrollWidth", content],
+					[titles[0], "offsetWidth", 100],
+					[titles[1], "offsetWidth", second],
+				];
+				for (const [box, key, value] of sizes) Object.defineProperty(box, key, { configurable: true, value });
+				for (const run of observers) run([]);
+				return seen.at(-1);
+			};
+			assert.deepEqual([measure(200, 100), measure(300, 100), measure(200, 0)], [false, true, true]);
+		} finally {
+			Object.defineProperty(globalThis, "ResizeObserver", before);
+		}
 	}));
 
 it("keeps the end or the reader's place when the width changes, and leaves the end only for the reader", () =>
