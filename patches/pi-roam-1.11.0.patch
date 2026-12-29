@@ -1,0 +1,91 @@
+--- a/plugins/transcript/composer.tsx
++++ b/plugins/transcript/composer.tsx
+@@ -67,6 +67,7 @@
+ import { ChatMode, Queue, Send, SendOther, Stop } from "./composer-keys.ts";
+ import {
+ 	type ComposerChat,
++	type ComposerHandle,
+ 	type ComposerPart,
+ 	ComposerParts,
+ 	type ComposerProps,
+@@ -137,6 +138,7 @@
+ 	// How a send goes while Send's menu or a key submits it (`sendAs`); else a press of Send steers, to whom chat mode
+ 	// says.
+ 	const picked = useRef<{ readonly whenBusy: WhenBusy; readonly to: SendTo | undefined } | undefined>(undefined);
++	const [sideEvents] = useState(() => new EventTarget());
+ 	const onSubmit = useCallback(
+ 		(value: Message, details: ComposerSubmitDetails) => {
+ 			// A shortcut or form can submit even with Send disabled. Don't clear or queue this draft.
+@@ -151,6 +153,24 @@
+ 			// Enter submits even when the send button is disabled: drop an empty message here. A file is something sent,
+ 			// whatever its name (its chip reads as its name until it lands).
+ 			const parts = toParts(message);
++			// Reserve the commands here, before any clear, queue, file handoff or send.
++			// Only an explicit synchronous acceptance clears the draft. Never fall through.
++			const first = typeof parts[0] === "string" ? parts[0] : "";
++			const command = /^\s*\/(?:btw|side)(?=\s|$)/i.exec(first);
++			if (command) {
++				if (message.some(isUpload) || parts.length !== 1) {
++					store.failed("Remove files and mentions to ask in side chat.");
++					return;
++				}
++				const question = first.slice(command[0].length).trim();
++				if (sideEvents.dispatchEvent(new CustomEvent("submit", { cancelable: true, detail: { question } }))) {
++					store.failed("Side chat isn't available here. Your message was not sent.");
++					return;
++				}
++				actions.current?.clearHistory();
++				store.sent();
++				return;
++			}
+ 			if (!message.some(isUpload) && parts.every((part) => typeof part === "string" && part.trim() === "")) return;
+ 			// A failed upload sends nothing: its notice stays (spec, "Send with a failed file"); nor one the code before a
+ 			// reload started: its notice says to wait or remove it.
+@@ -214,7 +234,7 @@
+ 					sendOutside(sending.files);
+ 			}
+ 		},
+-		[store, uploads, touch, t, host],
++		[store, uploads, touch, t, host, sideEvents],
+ 	);
+ 	// Elanor's `submit` calls `onSubmit` at once, or not at all. `to` left out: to whom chat mode says.
+ 	const sendAs = useCallback((whenBusy: WhenBusy, to?: SendTo) => {
+@@ -283,8 +303,7 @@
+ 	// part loads stays as it was; one whose part left, or another plugin's in its place, retries nothing and says so.
+ 	// Held files never fail here: they upload in the session their send was handed over to.
+ 	const retry = useCallback(() => uploads.retry(report?.now ?? NOWHERE), [uploads, report]);
+-	useImperativeHandle(
+-		props.ref,
++	const handle = useMemo<ComposerHandle>(
+ 		() => ({
+ 			attach: attachable ? (files) => actions.current?.attach([...files]) : undefined,
+ 			quote: (quote) => {
+@@ -308,6 +327,17 @@
+ 		}),
+ 		[attachable, focusText, store, touch],
+ 	);
++	useImperativeHandle(props.ref, () => handle, [handle]);
++	useLayoutEffect(() => {
++		const lookup = (event: Event) => {
++			const { detail } = event as CustomEvent<{ actions: unknown; bridge?: unknown }>;
++			if (actions.current && detail?.actions === actions.current) {
++				detail.bridge = { events: sideEvents, quote: handle.quote };
++			}
++		};
++		window.addEventListener("quangthai:side-chat:lookup:v1", lookup);
++		return () => window.removeEventListener("quangthai:side-chat:lookup:v1", lookup);
++	}, [handle, sideEvents]);
+ 	// A queued message taken back to edit: the focus to the field's end, on a touch screen too, as the person asked to
+ 	// edit. The focus given back by a control of the transcript that went (a compaction's Cancel): at the caret, not on
+ 	// a touch screen.
+--- a/plugins/transcript/chips.tsx
++++ b/plugins/transcript/chips.tsx
+@@ -174,7 +174,7 @@
+  * break; nothing when that answer's chip is there already (spec, "Chips and quotes": once per answer).
+  */
+ export function quotedValue(quote: Quote, draft: Message): Message {
+-	if (quote.kind === "text" || quotedInText(quote.markdown)) return [`${blockquote(quote.markdown)}\n\n`];
++	if (quote.kind === "text" || (!quote.key.startsWith("side:") && quotedInText(quote.markdown))) return [`${blockquote(quote.markdown)}\n\n`];
+ 	const id = `quote:${quote.key}`;
+ 	if (draft.some((segment) => Composer.isChip(segment) && segment.id === id)) return [];
+ 	const text = quote.markdown.trim();
