@@ -15,14 +15,25 @@ export function useTranscriptSelection(column: HTMLElement | null, visible: bool
 			)
 				return setSelection(null);
 			const rect = selection.getRangeAt(0).getBoundingClientRect();
+			const view = transcript.getBoundingClientRect();
+			const end = column?.querySelector("[data-main-foot]")?.getBoundingClientRect().top ?? view.bottom;
+			// Scrolled out of sight, the text can't show what the button is for.
+			if (rect.bottom <= view.top || rect.top >= end) return setSelection(null);
 			setSelection({
 				text: selection.toString(),
 				x: Math.max(6, Math.min(innerWidth - 160, rect.left)),
-				y: Math.max(4, rect.top - 38),
+				y: Math.max(view.top + 4, rect.top - 38),
 			});
 		}
 		document.addEventListener("selectionchange", selected);
-		return () => document.removeEventListener("selectionchange", selected);
+		// Scrolling moves the text and not the selection. Scroll events don't bubble.
+		column.addEventListener("scroll", selected, { capture: true, passive: true });
+		window.addEventListener("resize", selected);
+		return () => {
+			document.removeEventListener("selectionchange", selected);
+			column.removeEventListener("scroll", selected, { capture: true });
+			window.removeEventListener("resize", selected);
+		};
 	}, [column, visible]);
 	return [selection, setSelection] as const;
 }
