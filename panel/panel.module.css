@@ -98,7 +98,7 @@
 /* The box is the visible tab: its title and its close button share one ground. */
 .tabBox {
 	/* Others give way first; past these widths the row scrolls. */
-	min-width: 5rem;
+	min-width: 7rem;
 	flex: 0 1 auto;
 	display: flex;
 	align-items: center;
