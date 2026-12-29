@@ -1,0 +1,89 @@
+import { Button, CopyButton, IconButton, TextArea } from "@earendil-works/elanor-react";
+import { AddIcon, CloseIcon, DescriptionIcon, Popover, usePopup } from "@earendil-works/pi-roam/v1/web";
+import { useState } from "react";
+import { Action } from "./action.tsx";
+import s from "./excerpt.module.css";
+
+// Reuse this in either composer. The preview is the literal text being attached, including Markdown delimiters.
+export function Excerpt({ text, remove }: { text: string; remove?: () => void }) {
+	return (
+		<span className={s.chip}>
+			<Popover.Root modal>
+				<Popover.Trigger className={s.preview} title="Preview excerpt">
+					<DescriptionIcon />
+					Excerpt
+				</Popover.Trigger>
+				<Popover.Portal>
+					<Popover.Positioner side="top" sideOffset={6}>
+						<Popover.Popup className={s.popup}>
+							<div className={s.row}>
+								<Popover.Title>Excerpt</Popover.Title>
+								<CopyButton value={text} />
+								<Popover.Close render={<IconButton aria-label="Close preview" hierarchy="tertiary" />}>
+									<CloseIcon />
+								</Popover.Close>
+							</div>
+							{/* biome-ignore lint/a11y/noNoninteractiveTabindex: it scrolls, so the keyboard has to reach it. */}
+							<pre tabIndex={0} className={s.literal}>
+								{text}
+							</pre>
+						</Popover.Popup>
+					</Popover.Positioner>
+				</Popover.Portal>
+			</Popover.Root>
+			{remove && (
+				<Action label="Remove excerpt" run={remove}>
+					<CloseIcon />
+				</Action>
+			)}
+		</span>
+	);
+}
+
+export function AddExcerpt({ add }: { add: (text: string) => void }) {
+	const popup = usePopup();
+	const [text, setText] = useState("");
+	return (
+		<Popover.Root popup={popup} modal>
+			<Popover.Trigger render={<IconButton title="Add excerpt" aria-label="Add excerpt" hierarchy="tertiary" />}>
+				<AddIcon />
+			</Popover.Trigger>
+			<Popover.Portal>
+				<Popover.Positioner side="top" align="start" sideOffset={10}>
+					<Popover.Popup className={s.popup}>
+						<Popover.Title>Add excerpt</Popover.Title>
+						<TextArea
+							rows={5}
+							className={s.paste}
+							value={text}
+							onChange={(e) => setText(e.target.value)}
+							placeholder="Paste text to include with your question"
+							aria-label="Excerpt"
+						/>
+						<div className={s.row}>
+							<Button
+								hierarchy="tertiary"
+								onClick={() => {
+									setText("");
+									popup.onOpenChange(false);
+								}}
+							>
+								Cancel
+							</Button>
+							<Button
+								disabled={!text.trim()}
+								onClick={() => {
+									add(text);
+									setText("");
+									popup.onOpenChange(false);
+								}}
+							>
+								Add excerpt
+							</Button>
+						</div>
+					</Popover.Popup>
+				</Popover.Positioner>
+			</Popover.Portal>
+		</Popover.Root>
+	);
+}
