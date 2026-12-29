@@ -262,3 +262,21 @@ test("the floating window keeps its place and size while hidden", () => {
 	assert.deepEqual(store.get().float, float);
 	store.dispose();
 });
+test("a question that is too long asks for an edit, which clears the error", async () => {
+	const { store, calls, tab } = setup();
+	store.open();
+	store.addExcerpt("y".repeat(127_500));
+	store.setDraft("Why?");
+	await store.send();
+	assert.match(tab().error, /too long/);
+	assert.equal(tab().mustEdit, true);
+	store.removeExcerpt(0);
+	assert.equal(tab().error, undefined);
+	const done = store.send();
+	await tick();
+	calls[0].reject(new Error("offline"));
+	await done;
+	assert.equal(tab().error, "offline");
+	assert.equal(tab().mustEdit, false);
+	store.dispose();
+});

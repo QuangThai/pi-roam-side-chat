@@ -304,3 +304,35 @@ it("names an excerpt by its first words and previews all of it", () =>
 		const dialog = await screen.findByRole("dialog");
 		assert.equal(dialog.querySelector("pre")?.textContent, "  const total =\n\tsum(items);");
 	}));
+
+for (const [title, patch, expected] of [
+	["offers Continue under a stopped reply", { turns: [tab.turns[0], { ...tab.turns[1], stopped: true }] }, "Continue"],
+	["offers Retry after a failure", { error: "Connection lost", draft: "Why?" }, "Retry"],
+	["offers neither for a question that must change", { error: "Too long", draft: "Why?", mustEdit: true }, undefined],
+] as const)
+	it(title, () =>
+		withPage(async ({ render, screen, user }) => {
+			touch(false);
+			let asked = 0;
+			const props = {
+				tab: { ...tab, ...patch } as Tab,
+				tabs: [tab],
+				container: document.createElement("div"),
+				focusKey: 0,
+				main: agent({ working: false }).main,
+				saveScroll: () => {},
+				retry: () => {
+					asked++;
+				},
+			} as unknown as PanelProps;
+			render(<Thread {...props} />);
+			await screen.findByRole("region", { name: "Side chat messages" });
+			const offered = screen.queryAllByRole("button", { name: /^(Continue|Retry)$/ });
+			assert.deepEqual(
+				offered.map((b) => b.textContent),
+				expected ? [expected] : [],
+			);
+			if (offered[0]) await user.click(offered[0]);
+			assert.equal(asked, expected ? 1 : 0);
+		}),
+	);

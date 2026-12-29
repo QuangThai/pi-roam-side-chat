@@ -16,6 +16,8 @@ export type Tab = {
 	excerpts: string[];
 	busy: boolean;
 	error?: string;
+	/** The same question would fail again: it has to change first. */
+	mustEdit?: boolean;
 	closed: boolean;
 	scroll?: Place;
 };

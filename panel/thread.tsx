@@ -1,6 +1,6 @@
 import { Button } from "@earendil-works/elanor-react";
 import { ArrowDownwardIcon, ChatBubbleIcon, PageConnection, useRegistry } from "@earendil-works/pi-roam/v1/web";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { canContinue } from "../conversation/store.ts";
 import type { Place } from "../conversation/types.ts";
 import { Action } from "./action.tsx";
@@ -40,14 +40,19 @@ export function Thread(p: PanelProps) {
 	const resume = canContinue(tab);
 	const connection = useRegistry(PageConnection);
 	const offline = tab.busy && connection !== undefined && connection !== "connected";
-	function bottom() {
+	const { retry } = p;
+	const bottom = useCallback(() => {
 		const el = viewport.current;
 		if (el) {
 			follow.current = true;
 			el.scrollTop = el.scrollHeight;
 			setAway(false);
 		}
-	}
+	}, []);
+	const again = useCallback(() => {
+		bottom();
+		retry();
+	}, [bottom, retry]);
 	useLayoutEffect(() => {
 		const el = viewport.current!;
 		if (initial) returnTo(el, initial);
@@ -90,7 +95,7 @@ export function Thread(p: PanelProps) {
 				}}
 			>
 				<div className={s.thread}>
-					{!last && !tab.busy && !tab.error && (
+					{!last && !tab.busy && (
 						<div className={s.empty}>
 							<ChatBubbleIcon />
 							<strong>Ask about this conversation</strong>
@@ -109,6 +114,7 @@ export function Thread(p: PanelProps) {
 							writing={turn === last && tab.busy}
 							main={p.main}
 							onSent={p.sentToMain}
+							onContinue={resume && turn === last ? again : undefined}
 						/>
 					))}
 					{tab.busy && last?.role !== "assistant" && <Waiting />}
@@ -135,19 +141,12 @@ export function Thread(p: PanelProps) {
 					</div>
 				)}
 				{offline && <p className={s.offline}>Reconnecting…</p>}
-				{(tab.error || resume) && (
-					<div className={s.error} role={tab.error ? "alert" : undefined}>
+				{tab.error && (
+					<div className={s.error} role="alert">
 						<span>{tab.error}</span>
-						{(resume || !last?.cut) && (
-							<Button
-								hierarchy="secondary"
-								disabled={tab.busy}
-								onClick={() => {
-									bottom();
-									p.retry();
-								}}
-							>
-								{resume ? "Continue" : "Retry"}
+						{!resume && !last?.cut && !tab.mustEdit && (
+							<Button hierarchy="secondary" disabled={tab.busy} onClick={again}>
+								Retry
 							</Button>
 						)}
 					</div>

@@ -30,12 +30,13 @@ function asMessage(turn: Turn): Message {
 	const quotes = turn.excerpts?.map((text) => `<excerpt>${JSON.stringify(text)}</excerpt>\n`).join("") ?? "";
 	return { role: turn.role, content: quotes + turn.content };
 }
+class TooLong extends Error {}
 // Trim complete pairs only. Don't split the current question or silently discard its excerpts.
 export function requestMessages(anchor: string, turns: Turn[], question: Turn): Message[] {
 	const prefix = `<main-context>${JSON.stringify(anchor.slice(-64000))}</main-context>\n`;
 	const messages = [asMessage(question)];
 	let room = 127000 - prefix.length - messages[0].content.length;
-	if (room < 0) throw new Error("The question and excerpts are too long. Shorten them and try again.");
+	if (room < 0) throw new TooLong("The question and excerpts are too long. Shorten them and try again.");
 	for (let i = turns.length - 2; i >= 0 && messages.length < 63; i -= 2) {
 		// A stopped reply stays on screen, so a follow-up may ask about it. Only one with no text has nothing to send.
 		if (!turns[i + 1].content.trim()) continue;
@@ -182,11 +183,11 @@ export class SideStore {
 	setDraft = (draft: string) => this.change(this.state.active, { draft, error: undefined });
 	addExcerpt = (text: string) => {
 		const t = this.find();
-		if (t && text.trim()) this.change(t.id, { excerpts: [...t.excerpts, text] });
+		if (t && text.trim()) this.change(t.id, { excerpts: [...t.excerpts, text], error: undefined });
 	};
 	removeExcerpt = (index: number) => {
 		const t = this.find();
-		if (t) this.change(t.id, { excerpts: t.excerpts.filter((_, i) => i !== index) });
+		if (t) this.change(t.id, { excerpts: t.excerpts.filter((_, i) => i !== index), error: undefined });
 	};
 	/** The draft and excerpts went to the main agent with the hand-off. Keep anything written since. */
 	clearDraft = ({ id: key, draft, excerpts }: Tab) => {
@@ -245,7 +246,12 @@ export class SideStore {
 				});
 				return;
 			}
-			this.change(t.id, { ...unsent({ ...now, turns: t.turns }, draft, excerpts), busy: false, error });
+			this.change(t.id, {
+				...unsent({ ...now, turns: t.turns }, draft, excerpts),
+				busy: false,
+				error,
+				mustEdit: e instanceof TooLong,
+			});
 		} finally {
 			if (current()) this.runs.delete(t.id);
 		}

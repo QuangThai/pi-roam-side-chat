@@ -6,7 +6,7 @@ import {
 	type MarkdownHeadingProps,
 	useMarkdownBlockOpen,
 } from "@earendil-works/elanor-markdown/react";
-import { CopyButton, Heading } from "@earendil-works/elanor-react";
+import { Button, CopyButton, Heading } from "@earendil-works/elanor-react";
 import { memo } from "react";
 import type { Turn } from "../conversation/types.ts";
 import { Excerpt } from "./excerpt.tsx";
@@ -48,11 +48,14 @@ export const Message = memo(function Message({
 	writing,
 	main,
 	onSent,
+	onContinue,
 }: {
 	turn: Turn;
 	writing: boolean;
 	main: PanelProps["main"];
 	onSent: () => void;
+	/** Asks for the rest of a stopped or cut-off reply. */
+	onContinue?: () => void;
 }) {
 	const { content, role, stopped, cut } = turn;
 	return (
@@ -73,7 +76,16 @@ export const Message = memo(function Message({
 				<>
 					{content && <Answer text={content} writing={writing} />}
 					{writing && !content && <Waiting />}
-					{(stopped || cut) && <small className={s.muted}>{cut ? "Incomplete reply" : "Stopped"}</small>}
+					{(stopped || cut) && (
+						<div className={s.ended}>
+							<small className={s.muted}>{cut ? "Incomplete reply" : "Stopped"}</small>
+							{onContinue && (
+								<Button hierarchy="secondary" onClick={onContinue}>
+									Continue
+								</Button>
+							)}
+						</div>
+					)}
 					{content && !writing && (
 						<div className={s.actions}>
 							<CopyButton value={content} title="Copy" />
