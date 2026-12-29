@@ -19,7 +19,8 @@ export function requestMessages(anchor: string, turns: Turn[], question: Turn): 
 	let room = 127000 - prefix.length - messages[0].content.length;
 	if (room < 0) throw new Error("The question and excerpts are too long. Shorten them and try again.");
 	for (let i = turns.length - 2; i >= 0 && messages.length < 63; i -= 2) {
-		if (turns[i + 1].stopped || !turns[i + 1].content) continue;
+		// A stopped reply stays on screen, so a follow-up may ask about it. Only one with no text has nothing to send.
+		if (!turns[i + 1].content.trim()) continue;
 		const pair = [asMessage(turns[i]), asMessage(turns[i + 1])];
 		room -= pair[0].content.length + pair[1].content.length;
 		if (room < 0) break;
