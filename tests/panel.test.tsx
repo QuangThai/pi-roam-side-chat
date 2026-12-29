@@ -3,8 +3,11 @@ import { it } from "node:test";
 import { Tabs } from "@earendil-works/elanor-react";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
+import { useRef } from "react";
 import type { MainAgent } from "../conversation/main-agent.ts";
 import type { Place, Tab } from "../conversation/types.ts";
+import { useColumnLayout, useReturnFocus } from "../host/column.ts";
+import { useTranscriptSelection } from "../host/selection.ts";
 import { Composer } from "../panel/composer.tsx";
 import type { PanelProps } from "../panel/props.ts";
 import { HandOff, SendAnswer } from "../panel/send-to-main.tsx";
@@ -225,5 +228,70 @@ it("keeps the end or the reader's place when the width changes, and leaves the e
 			assert.equal(view.scrollTop, 410);
 		} finally {
 			Object.defineProperty(globalThis, "ResizeObserver", before);
+		}
+	}));
+
+it("goes back to the main chat only once the panel no longer covers it", () =>
+	withPage(async ({ render, screen }) => {
+		touch(false);
+		const column = document.createElement("div");
+		const layouts: (string | undefined)[] = [];
+		const focus = () => layouts.push(column.dataset.sideLayout);
+		function Host({ shown }: { shown: boolean }) {
+			const returning = useRef(true);
+			useColumnLayout(column, shown, "expanded", 45);
+			useReturnFocus(returning, shown, focus);
+			return <p>{shown ? "open" : "closed"}</p>;
+		}
+		render(<Host shown />);
+		await screen.findByText("open");
+		assert.deepEqual([layouts, column.dataset.sideLayout], [[], "expanded"]);
+		render(<Host shown={false} />);
+		await screen.findByText("closed");
+		assert.deepEqual(layouts, [undefined]);
+	}));
+
+it("moves on to the question after adding an excerpt", () =>
+	withPage(async ({ render, screen, user }) => {
+		touch(false);
+		render(composer({}, []));
+		await user.click(await screen.findByRole("button", { name: "Add excerpt" }));
+		await user.type(await screen.findByLabelText("Excerpt"), "abc");
+		const [add] = (await screen.findAllByRole("button", { name: "Add excerpt" })).filter((b) => b.textContent);
+		await user.click(add);
+		const question = await screen.findByLabelText("Side chat question");
+		for (let i = 0; i < 50 && document.activeElement !== question; i++) await new Promise((r) => setTimeout(r, 20));
+		assert.equal(document.activeElement, question);
+	}));
+
+it("keeps the button beside the selected text as the main chat scrolls, and hides it with the text", () =>
+	withPage(async ({ render, screen }) => {
+		const column = document.createElement("div");
+		column.innerHTML = "<div data-transcript><p>words</p></div>";
+		document.body.append(column);
+		const [transcript] = column.children;
+		transcript.getBoundingClientRect = () => new DOMRect(0, 40, 800, 700);
+		let top = 300;
+		const range = Range.prototype.getBoundingClientRect;
+		Range.prototype.getBoundingClientRect = () => new DOMRect(100, top, 50, 20);
+		function Host() {
+			const [selection] = useTranscriptSelection(column, true);
+			return <p>{selection ? `at ${selection.y}` : "none"}</p>;
+		}
+		try {
+			render(<Host />);
+			await screen.findByText("none");
+			window.getSelection()?.selectAllChildren(transcript);
+			document.dispatchEvent(new Event("selectionchange"));
+			await screen.findByText("at 262");
+			top = 500;
+			transcript.dispatchEvent(new Event("scroll"));
+			await screen.findByText("at 462");
+			top = 900;
+			transcript.dispatchEvent(new Event("scroll"));
+			await screen.findByText("none");
+		} finally {
+			Range.prototype.getBoundingClientRect = range;
+			column.remove();
 		}
 	}));

@@ -5,9 +5,8 @@ import { useCallback, useLayoutEffect, useRef, useSyncExternalStore } from "reac
 import { useMainAgent } from "../conversation/main-agent.ts";
 import type { Tab } from "../conversation/types.ts";
 import { useSideStore } from "../conversation/use-side-store.ts";
-import { isTouch } from "../panel/composer.tsx";
 import { Panel } from "../panel/panel.tsx";
-import { useColumn, useColumnLayout, useColumnWidth } from "./column.ts";
+import { useColumn, useColumnLayout, useColumnWidth, useReturnFocus } from "./column.ts";
 import s from "./host.module.css";
 import { useMenuRequest } from "./menu.tsx";
 import { useTranscriptSelection } from "./selection.ts";
@@ -42,13 +41,7 @@ export function Bridge({ where, focus, identity }: ComposerButtonProps & { ident
 	};
 	useShortcut(column, visible, store);
 	useColumnLayout(column, state.shown, layout, width);
-	// After the layout is off: full width hides the main composer, and a hidden one takes no focus.
-	useLayoutEffect(() => {
-		if (state.shown || !returning.current) return;
-		returning.current = false;
-		// On a touch screen focus would raise the keyboard over the main chat.
-		if (!isTouch()) focus();
-	}, [state.shown, focus]);
+	useReturnFocus(returning, state.shown, focus);
 	const [selection, setSelection] = useTranscriptSelection(column, visible);
 	function sentToMain(handedOff?: Tab) {
 		if (handedOff) store.clearDraft(handedOff);

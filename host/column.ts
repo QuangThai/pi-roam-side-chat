@@ -1,5 +1,6 @@
 import { type RefObject, useLayoutEffect, useState } from "react";
 import type { Layout } from "../conversation/types.ts";
+import { isTouch } from "../panel/composer.tsx";
 import s from "./host.module.css";
 
 // Coding and standalone sessions both place a transcript beside a dock in a shared column.
@@ -65,4 +66,14 @@ export function useColumnLayout(column: HTMLElement | null, shown: boolean, layo
 		if (layout === "split") column.style.setProperty("--side-width", `${width}%`);
 		else column.style.removeProperty("--side-width");
 	}, [column, shown, layout, width]);
+}
+
+/** Focus the main composer once the panel is gone, if `returning`. Call after `useColumnLayout`: full width hides it. */
+export function useReturnFocus(returning: RefObject<boolean>, shown: boolean, focus: () => void) {
+	useLayoutEffect(() => {
+		if (shown || !returning.current) return;
+		returning.current = false;
+		// On a touch screen focus would raise the keyboard over the main chat.
+		if (!isTouch()) focus();
+	}, [returning, shown, focus]);
 }
