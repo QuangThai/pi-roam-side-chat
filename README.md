@@ -33,6 +33,7 @@ Each question is a separate request to the conversation's model and may cost mon
 
 - Use the header buttons to switch between split, full-width and floating views. A narrow window has no split view.
 - Drag the divider, or focus it and use the arrow keys, to resize the panel.
+- Close a tab with its ✕, or with Delete while the tab has focus.
 - Closing a tab that holds a conversation or a draft keeps it. Reopen it from **Other side chats**, or press **Ctrl+;** after closing the last tab.
 
 ## Optional `/btw` and `/side` commands
