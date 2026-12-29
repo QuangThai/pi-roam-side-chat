@@ -94,6 +94,7 @@ function Confirm({
 					alignOffset={align === "end" ? -40 : 0}
 					sideOffset={10}
 					collisionPadding={8}
+					collisionAvoidance={{ align: "shift" }}
 				>
 					<Popover.Popup className={s.popup}>
 						<Popover.Title>{title}</Popover.Title>

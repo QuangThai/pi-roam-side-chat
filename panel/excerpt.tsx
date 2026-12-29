@@ -15,7 +15,7 @@ export function Excerpt({ text, remove }: { text: string; remove?: () => void })
 					<span>{text.trim().slice(0, 80).replace(/\s+/g, " ")}</span>
 				</Popover.Trigger>
 				<Popover.Portal>
-					<Popover.Positioner side="top" sideOffset={6}>
+					<Popover.Positioner side="top" align="start" sideOffset={6} collisionAvoidance={{ align: "shift" }}>
 						<Popover.Popup className={s.popup}>
 							<div className={s.row}>
 								<Popover.Title>Excerpt</Popover.Title>
@@ -58,7 +58,7 @@ export function AddExcerpt({
 				<AddIcon />
 			</Popover.Trigger>
 			<Popover.Portal>
-				<Popover.Positioner side="top" align="start" sideOffset={10}>
+				<Popover.Positioner side="top" align="start" sideOffset={10} collisionAvoidance={{ align: "shift" }}>
 					<Popover.Popup
 						className={s.popup}
 						finalFocus={() => {

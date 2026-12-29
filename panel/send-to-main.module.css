@@ -44,7 +44,7 @@
 	justify-content: flex-end;
 	gap: 0.5rem;
 }
-.row :first-child {
+.row > :first-child {
 	margin-inline-end: auto;
 }
 /* In a low window the texts give way, so the buttons stay in view. */
