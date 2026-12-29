@@ -44,9 +44,13 @@
 .composer .controls button[aria-label="Send"]:not(:disabled, [data-disabled]):hover {
 	background: var(--th-accent-hover, var(--focus));
 }
+.composer .controls svg.stop {
+	width: 0.5rem;
+	height: 0.5rem;
+}
 .composer .controls button[aria-label="Stop"] {
 	background: var(--th-red-fill, var(--semantic-color-background-fill-negative));
-	color: var(--th-on-accent, white);
+	color: var(--th-on-accent, var(--semantic-color-icon-on-primary-fill));
 }
 .controls {
 	display: grid;
@@ -124,9 +128,15 @@
 	overflow-y: auto;
 	padding: 2px 4px 6px;
 }
+/* Pi's phone buttons are 36px with 40px and more to press. */
 @media (width < 48rem), (pointer: coarse) {
-	.composer {
-		padding: 0.25rem;
+	.composer .controls > button {
+		position: relative;
+	}
+	.composer .controls > button::after {
+		content: "";
+		position: absolute;
+		inset: -0.25rem;
 	}
 }
 @media (width < 48rem) {
