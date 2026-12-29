@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { it } from "node:test";
+import { Tabs } from "@earendil-works/elanor-react";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
 import type { MainAgent } from "../conversation/main-agent.ts";
@@ -7,6 +8,7 @@ import type { Place, Tab } from "../conversation/types.ts";
 import { Composer } from "../panel/composer.tsx";
 import type { PanelProps } from "../panel/props.ts";
 import { HandOff, SendAnswer } from "../panel/send-to-main.tsx";
+import { TabStrip } from "../panel/tab-strip.tsx";
 import { Thread } from "../panel/thread.tsx";
 
 type Sent = { text: string; delivery: string };
@@ -138,6 +140,27 @@ it("names main's model while the main chat is hidden", () =>
 			'<button data-providers-model-trigger style="visibility:hidden"><span data-providers-name>Model A</span><span>(Provider)</span></button>';
 		render(composer({}, [], footer));
 		assert.equal((await screen.findByTitle("Same model as main chat: Model A")).textContent, "Model A");
+	}));
+
+it("offers only tabs in the tab list, and closes them with Delete or a named button", () =>
+	withPage(async ({ render, screen, user }) => {
+		Element.prototype.scrollIntoView = () => {};
+		const closed: string[] = [];
+		const other = { ...tab, id: "u", title: "Second" };
+		const props = { tab, tabs: [tab, other], close: (id: string) => closed.push(id) } as unknown as PanelProps;
+		render(
+			<Tabs.Root value={tab.id}>
+				<TabStrip {...props} />
+			</Tabs.Root>,
+		);
+		const list = await screen.findByRole("tablist");
+		for (const button of list.querySelectorAll("button:not([role=tab])"))
+			assert.equal(button.getAttribute("aria-hidden"), "true");
+		await user.click(await screen.findByRole("button", { name: "Close Side chat" }));
+		(await screen.findByRole("tab", { name: "Second" })).focus();
+		await user.keyboard("{Delete}");
+		await user.click(list.querySelectorAll<HTMLElement>("button:not([role=tab])")[1]);
+		assert.deepEqual(closed, ["t", "u", "u"]);
 	}));
 
 it("keeps the end or the reader's place when the width changes, and leaves the end only for the reader", () =>
