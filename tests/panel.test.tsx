@@ -1,0 +1,140 @@
+import assert from "node:assert/strict";
+import { it } from "node:test";
+import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
+import { pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
+import type { MainAgent } from "../conversation/main-agent.ts";
+import type { Tab } from "../conversation/types.ts";
+import { Composer } from "../panel/composer.tsx";
+import type { PanelProps } from "../panel/props.ts";
+import { HandOff, SendAnswer } from "../panel/send-to-main.tsx";
+
+type Sent = { text: string; delivery: string };
+function agent(state: { working: boolean; failure?: string }) {
+	const sent: Sent[] = [];
+	const ids: string[] = [];
+	const main: MainAgent = {
+		busy: () => state.working,
+		async send(text, delivery, id) {
+			ids.push(id);
+			if (state.failure) return state.failure;
+			sent.push({ text, delivery });
+		},
+	};
+	return { main, sent, ids };
+}
+const tab: Tab = {
+	id: "t",
+	title: "Side chat",
+	turns: [
+		{ id: "1", role: "user", content: "Which name?" },
+		{ id: "2", role: "assistant", content: "Use total." },
+	],
+	draft: "",
+	excerpts: [],
+	busy: false,
+	closed: false,
+};
+async function withPage(run: (page: Awaited<ReturnType<typeof pageStandIns>>) => Promise<void>) {
+	const page = await pageStandIns({}, context);
+	try {
+		await run(page);
+		assert.deepEqual(page.errors, []);
+	} finally {
+		await page.close(context);
+	}
+}
+/** A panel whose main chat has this footer, as Pi draws it. */
+function composer(patch: Partial<Tab>, calls: string[], footer = "") {
+	const column = document.createElement("div");
+	column.innerHTML = `<div data-main-foot><div data-composer-footer>${footer}</div></div>`;
+	const props = {
+		tab: { ...tab, ...patch },
+		tabs: [],
+		container: column,
+		focusKey: 0,
+		main: agent({ working: false }).main,
+		send: () => calls.push("send"),
+		stop: () => calls.push("stop"),
+		setDraft: () => {},
+		addExcerpt: () => {},
+	} as unknown as PanelProps;
+	return <Composer {...props} onSend={() => {}} />;
+}
+function touch(coarse: boolean) {
+	const query = { matches: coarse, addEventListener() {}, removeEventListener() {} };
+	window.matchMedia = (() => query) as unknown as typeof window.matchMedia;
+}
+
+it("sends an answer to main only once Send is pressed", () =>
+	withPage(async ({ render, screen, user }) => {
+		const { main, sent } = agent({ working: false });
+		render(<SendAnswer main={main} text="Use total." onSent={() => {}} />);
+		await user.click(await screen.findByRole("button", { name: "Send to main chat" }));
+		await user.click(await screen.findByRole("button", { name: "Cancel" }));
+		assert.deepEqual(sent, []);
+		await user.click(await screen.findByRole("button", { name: "Send to main chat" }));
+		await user.click(await screen.findByRole("button", { name: "Send" }));
+		assert.deepEqual(sent, [{ text: "Use total.", delivery: "steer" }]);
+	}));
+
+it("asks again when a run began while the message was open", () =>
+	withPage(async ({ render, screen, user }) => {
+		const state = { working: false };
+		const { main, sent } = agent(state);
+		render(<SendAnswer main={main} text="Use total." onSent={() => {}} />);
+		await user.click(await screen.findByRole("button", { name: "Send to main chat" }));
+		state.working = true;
+		await user.click(await screen.findByRole("button", { name: "Send" }));
+		assert.deepEqual(sent, []);
+		await user.click(await screen.findByRole("button", { name: "Queue" }));
+		assert.deepEqual(sent, [{ text: "Use total.", delivery: "followUp" }]);
+	}));
+
+it("keeps a refused message open and repeats it under the same id", () =>
+	withPage(async ({ render, screen, user }) => {
+		const state: { working: boolean; failure?: string } = { working: false, failure: "Connection lost" };
+		const { main, sent, ids } = agent(state);
+		render(<SendAnswer main={main} text="Use total." onSent={() => {}} />);
+		await user.click(await screen.findByRole("button", { name: "Send to main chat" }));
+		await user.click(await screen.findByRole("button", { name: "Send" }));
+		assert.equal((await screen.findByRole("alert")).textContent, "Connection lost");
+		state.failure = undefined;
+		await user.click(await screen.findByRole("button", { name: "Send" }));
+		assert.equal(sent.length, 1);
+		assert.equal(ids[0], ids[1]);
+	}));
+
+it("hands off the draft with the discussion", () =>
+	withPage(async ({ render, screen, user }) => {
+		const { main, sent } = agent({ working: false });
+		render(<HandOff main={main} tab={{ ...tab, draft: "Rename it" }} onSent={() => {}} />);
+		await user.click(await screen.findByRole("button", { name: "Hand off" }));
+		await user.click(await screen.findByRole("button", { name: "Send" }));
+		assert.match(
+			sent[0].text,
+			/^Rename it\n\nContext from a side chat:\n\nQuestion:\nWhich name\?\n\nAnswer:\nUse total\.$/,
+		);
+	}));
+
+for (const [title, coarse, expected] of [
+	["sends with Enter", false, ["send"]],
+	["adds a line with Enter on a touch screen", true, []],
+] as const)
+	it(title, () =>
+		withPage(async ({ render, screen, user }) => {
+			touch(coarse);
+			const calls: string[] = [];
+			render(composer({ draft: "Why?" }, calls));
+			await user.type(await screen.findByLabelText("Side chat question"), "{Enter}");
+			assert.deepEqual(calls, expected);
+		}),
+	);
+
+it("names main's model while the main chat is hidden", () =>
+	withPage(async ({ render, screen }) => {
+		touch(false);
+		const footer =
+			'<button data-providers-model-trigger style="visibility:hidden"><span data-providers-name>Model A</span><span>(Provider)</span></button>';
+		render(composer({}, [], footer));
+		assert.equal((await screen.findByTitle("Same model as main chat: Model A")).textContent, "Model A");
+	}));

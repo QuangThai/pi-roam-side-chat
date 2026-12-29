@@ -173,3 +173,53 @@ test("a hand-off clears the draft it sent, not one edited since", async () => {
 	assert.equal(tab().draft, "");
 	store.dispose();
 });
+test("a follow-up after Stop still knows the part that arrived", async () => {
+	const { store, calls } = setup();
+	store.open("list trees");
+	await tick();
+	calls[0].text("1. Oak");
+	store.stop();
+	store.open("what was the first?");
+	await tick();
+	assert.deepEqual(
+		calls[1].messages.map((m) => m.content.replace(/^<main-context>.*\n/, "")),
+		["list trees", "1. Oak", "what was the first?"],
+	);
+	// Stopped before any text, there is no reply to send back.
+	store.stop();
+	store.open("and now?");
+	await tick();
+	assert.equal(calls[2].messages.length, 3);
+	store.dispose();
+});
+test("reopens at the end after reading to the end, and in place otherwise", () => {
+	const { store, tab } = setup();
+	store.open();
+	store.setDraft("keep");
+	const { id } = tab();
+	store.saveScroll(id, 120);
+	store.hide();
+	store.open();
+	assert.equal(tab().scroll, 120);
+	store.saveScroll(id);
+	store.hide();
+	store.open();
+	assert.equal(tab().scroll, undefined);
+	store.dispose();
+});
+test("opening keeps the floating layout", () => {
+	const { store } = setup();
+	store.open();
+	store.setLayout("mini");
+	store.hide();
+	store.open();
+	assert.equal(store.get().layout, "mini");
+	store.dispose();
+});
+test("a long question gives a title that shows it was cut", async () => {
+	const { store, tab } = setup();
+	store.open(`  why ${"very ".repeat(30)}long`);
+	assert.ok(tab().title.length <= 60);
+	assert.match(tab().title, /^why very .*…$/);
+	store.dispose();
+});
