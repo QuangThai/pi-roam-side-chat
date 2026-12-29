@@ -6,6 +6,8 @@ export interface PanelProps {
 	tab: Tab;
 	layout: Layout;
 	ratio: number;
+	/** No room to split: full width is the only docked view. */
+	narrow: boolean;
 	container: HTMLElement;
 	focusKey: number;
 	resize(ratio: number): void;

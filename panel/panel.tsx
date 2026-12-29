@@ -20,6 +20,7 @@ function FloatIcon() {
 export function Panel(p: PanelProps) {
 	const { tab, layout, container } = p;
 	const mini = layout === "mini";
+	const grow = layout === "split" || (p.narrow && mini);
 	const { frame, rect, reset, handle } = useFrame(p);
 	return (
 		// biome-ignore lint/a11y/useSemanticElements: a landmark already, as <aside> would be.
@@ -113,14 +114,13 @@ export function Panel(p: PanelProps) {
 							<FloatIcon />
 						</Action>
 					)}
-					{/* One button in both states, so it keeps focus when pressed. */}
-					{layout === "split" ? (
-						<Action label="Expand to full width" run={() => p.setLayout("expanded")}>
-							<OpenInFullIcon />
-						</Action>
-					) : (
-						<Action label={mini ? "Restore split view" : "Show session"} run={() => p.setLayout("split")}>
-							<DockToRightIcon />
+					{/* One button in both states, so it keeps focus when pressed. With no room to split, X alone leaves full width. */}
+					{!(p.narrow && layout === "expanded") && (
+						<Action
+							label={grow ? "Expand to full width" : mini ? "Restore split view" : "Show session"}
+							run={() => p.setLayout(layout === "split" ? "expanded" : "split")}
+						>
+							{grow ? <OpenInFullIcon /> : <DockToRightIcon />}
 						</Action>
 					)}
 					<Action label="Hide side chat" run={p.hide}>
