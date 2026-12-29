@@ -95,6 +95,40 @@
 	padding: 0;
 	box-shadow: none;
 }
+/* Titles fade where the row goes on. The scroll itself drives it; without support the row just ends. */
+@property --before {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+@property --after {
+	syntax: "<length>";
+	inherits: false;
+	initial-value: 0px;
+}
+@supports (animation-timeline: scroll()) {
+	.bar .tabs {
+		scroll-padding-inline: 1.5rem;
+		mask: linear-gradient(to right, transparent, #000 var(--before), #000 calc(100% - var(--after)), transparent);
+		animation: edges linear both;
+		animation-timeline: scroll(self inline);
+	}
+}
+@keyframes edges {
+	from {
+		--before: 0px;
+		--after: 1.5rem;
+	}
+	10%,
+	90% {
+		--before: 1.5rem;
+		--after: 1.5rem;
+	}
+	to {
+		--before: 1.5rem;
+		--after: 0px;
+	}
+}
 /* The box is the visible tab: its title and its close button share one ground. */
 .tabBox {
 	/* Others give way first; past these widths the row scrolls. */
