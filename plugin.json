@@ -1,0 +1,18 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "quangthai.side-chat",
+	"version": "0.1.0",
+	"title": "Side Chat",
+	"description": "Ask follow-ups beside the main conversation. Each side question uses a separate model request.",
+	"icon": "forum",
+	"requires": [
+		"pi.transcript",
+		"pi.harness",
+		"pi.sessions",
+		"pi.providers",
+		"pi.layout",
+		"pi.commands",
+		"pi.mentions",
+		"pi.coding"
+	]
+}
