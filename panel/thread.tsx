@@ -12,6 +12,7 @@ export function Thread(p: PanelProps) {
 	const { tab } = p;
 	const viewport = useRef<HTMLDivElement>(null);
 	const follow = useRef(true);
+	const top = useRef(0);
 	const [away, setAway] = useState(false);
 	const [initial] = useState(tab.scroll);
 	const last = tab.turns.at(-1);
@@ -49,9 +50,12 @@ export function Thread(p: PanelProps) {
 				aria-label="Side chat messages"
 				onScroll={(e) => {
 					const el = e.currentTarget;
-					follow.current = el.scrollHeight - el.clientHeight - el.scrollTop < 36;
+					// Text that grew also leaves the end behind. Only the reader moving up stops following it.
+					if (el.scrollHeight - el.clientHeight - el.scrollTop < 36) follow.current = true;
+					else if (el.scrollTop < top.current) follow.current = false;
+					top.current = el.scrollTop;
 					setAway(!follow.current);
-					p.saveScroll(tab.id, el.scrollTop);
+					p.saveScroll(tab.id, follow.current ? undefined : el.scrollTop);
 				}}
 			>
 				<div className={s.thread}>

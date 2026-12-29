@@ -139,8 +139,10 @@ export class SideStore {
 	resize = (n: number) => {
 		if (Number.isFinite(n)) this.update({ ratio: Math.max(25, Math.min(75, n)) });
 	};
-	saveScroll = (key: string, top: number) => {
-		this.scroll.set(key, top);
+	/** No `top` means at the end, which moves with the width and the text: reopen there, not at an old offset. */
+	saveScroll = (key: string, top?: number) => {
+		if (top === undefined) this.scroll.delete(key);
+		else this.scroll.set(key, top);
 	};
 	setDraft = (draft: string) => this.change(this.state.active, { draft, error: undefined });
 	addExcerpt = (text: string) => {

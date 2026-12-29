@@ -23,5 +23,6 @@ export interface PanelProps {
 	main: MainAgent;
 	/** Something went to the main chat; `handedOff` is the tab whose draft went with it. */
 	sentToMain(handedOff?: Tab): void;
-	saveScroll(id: string, top: number): void;
+	/** No `top`: the reader is at the end. */
+	saveScroll(id: string, top?: number): void;
 }
