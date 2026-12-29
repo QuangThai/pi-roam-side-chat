@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import type { Place } from "../conversation/types.ts";
 import { Action } from "./action.tsx";
 import { Composer } from "./composer.tsx";
-import { Message, Waiting } from "./message.tsx";
+import { Message } from "./message.tsx";
 import type { PanelProps } from "./props.ts";
 import s from "./thread.module.css";
 
@@ -103,7 +103,6 @@ export function Thread(p: PanelProps) {
 					{tab.turns.map((turn) => (
 						<Message key={turn.id} turn={turn} writing={turn === last && tab.busy} />
 					))}
-					{tab.busy && last?.role !== "assistant" && <Waiting />}
 				</div>
 			</div>
 			{/* biome-ignore lint/a11y/useSemanticElements: <output> is for a form's result. */}

@@ -72,7 +72,7 @@ export const Message = memo(function Message({ turn, writing }: { turn: Turn; wr
 		</article>
 	);
 });
-export function Waiting() {
+function Waiting() {
 	return (
 		<span className={s.wait} aria-hidden="true">
 			•••

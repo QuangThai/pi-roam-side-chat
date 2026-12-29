@@ -52,9 +52,6 @@
 .bar {
 	display: flex;
 	align-items: center;
-	gap: 4px;
-}
-.bar {
 	border-bottom: 1px solid var(--edge);
 	padding: 0.25rem 0.625rem;
 	flex: none;
@@ -64,8 +61,6 @@
 .bar button {
 	min-width: 28px;
 	min-height: 28px;
-}
-.bar button {
 	/* biome-ignore lint/complexity/noImportantStyles: Pi's icon buttons carry a negative margin of their own. */
 	margin: 0 !important;
 }
@@ -305,18 +300,6 @@
 	color: var(--quiet);
 	border-radius: 6px;
 	padding: 0;
-}
-@container (max-width: 350px) {
-	.bar {
-		gap: 0;
-		padding-inline: 3px;
-	}
-	.tabs button.tab {
-		padding-inline: 4px;
-	}
-	.tab svg {
-		display: none;
-	}
 }
 @media (width < 48rem), (pointer: coarse) {
 	.frame {

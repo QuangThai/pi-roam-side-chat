@@ -7,11 +7,6 @@
 	min-width: 28px;
 	min-height: 28px;
 }
-.empty button {
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-}
 .history {
 	flex: 1;
 	min-height: 0;
@@ -85,11 +80,10 @@
 	cursor: pointer;
 	border: 0;
 	color: inherit;
-	background: none;
-	font: inherit;
-}
-.empty button {
 	max-width: min(18rem, 100%);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 	padding: 6px 12px;
 	border-radius: 8px;
 	background: var(--tone);

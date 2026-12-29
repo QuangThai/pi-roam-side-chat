@@ -14,8 +14,6 @@
 	font-family: var(--semantic-font-family-ui, inherit);
 	font-size: var(--semantic-typography-prose-primary-font-size, 0.875rem);
 	line-height: var(--semantic-typography-prose-primary-line-height, 1.625);
-}
-.composer {
 	border-radius: 1rem;
 	border: 1px solid var(--edge);
 	background: var(--th-surface, var(--tone));
@@ -65,8 +63,6 @@
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
-}
-.model {
 	/* On the edge of the text above it. */
 	padding-inline: 0.5rem 0;
 	min-width: 0;
