@@ -19,7 +19,8 @@ Each question is a separate request to the conversation's model and may cost mon
 - Press **Ctrl+;** or choose **Side chat** in the **+** menu.
 - On a Pi with the [optional patch](#optional-btw-and-side-commands), type `/btw question` or `/side question`. The command alone opens the panel. If the current tab is busy or holds a draft, the question opens in a new tab.
 - **Enter** sends and **Shift+Enter** adds a line. On a touch screen, **Enter** adds a line and the button sends, as in the main chat.
-- **Stop** ends only the side answer. The text that arrived stays, and follow-up questions can refer to it. When a reply is cut off by a limit or an error, **Continue** asks for the rest.
+- **Stop** ends only the side answer. The text that arrived stays, and follow-up questions can refer to it. If nothing arrived, your question returns to the composer.
+- **Continue** asks for the rest of a reply that was stopped or cut off.
 
 ### Send work to the main agent
 
@@ -30,7 +31,7 @@ Each question is a separate request to the conversation's model and may cost mon
 
 ### Arrange the panel
 
-- Use the header buttons to switch between split, full-width and floating views.
+- Use the header buttons to switch between split, full-width and floating views. A narrow window has no split view.
 - Drag the divider, or focus it and use the arrow keys, to resize the panel.
 - Closing a tab that holds a conversation or a draft keeps it. Reopen it from **Other side chats**, or press **Ctrl+;** after closing the last tab.
 

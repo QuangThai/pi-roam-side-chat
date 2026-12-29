@@ -40,7 +40,7 @@ Use Pi UI primary for questions and composer, secondary for controls, tertiary f
 
 ## Layout
 
-The host allocates the session split. The top tab rail and bottom composer stay in place while history alone scrolls. Center content within page-max. Set the section-gap between turns (1.25rem below 26rem of width), with 0.75rem more above a follow-up question than below it. Cap a question at 30rem, as in the main chat. Reserve the scrollbar's room so history and composer share both edges. Start the first answer action on the text edge. Fade history for 1rem above the composer. Right-align the question and leave answers full width. Tabs shrink before they scroll, and the active tab always shows its close button. At 350px and below, reduce rail padding and omit the tab glyph before losing the title. Keep Other side chats and the return action reachable.
+The host allocates the session split. The top tab rail and bottom composer stay in place while history alone scrolls. Center content within page-max. Set the section-gap between turns (1.25rem below 26rem of width), with 0.75rem more above a follow-up question than below it. Cap a question at 30rem, as in the main chat. Reserve the scrollbar's room so history and composer share both edges. Start the first answer action on the text edge. Fade history for 1rem above the composer. Right-align the question and leave answers full width. Tabs shrink before they scroll, and the active tab always shows its close button. At 350px and below, reduce rail padding and omit the tab glyph before losing the title. Keep Other side chats and the return action reachable. Where there is no room to split, drop the return action from full width: Hide does the same.
 
 ## Elevation & Depth
 
@@ -53,7 +53,7 @@ Use sm for selected tabs and excerpts, md for questions and floating panel, lg f
 ## Components
 
 - Elanor Tabs holds open branches. Other side chats shows previews and closed branches. Hiding and closing are distinct from deleting.
-- Use Pi web icons in labeled Elanor buttons. Keep hover, focus, pressed, disabled and copy feedback native. A waiting indicator and Stop replace idle actions; completion is announced without reading each token. On failure keep text available and offer Retry. Put Stopped or Incomplete reply directly under the text, before its actions. Stop is the main chat's red disc with a square.
+- Use Pi web icons in labeled Elanor buttons. Keep hover, focus, pressed, disabled and copy feedback native. A waiting indicator and Stop replace idle actions; completion is announced without reading each token. On failure keep text available and offer Retry. Offer Continue after a stopped or cut-off reply. While a question waits on a lost connection, say Reconnecting… above the composer. Put Stopped or Incomplete reply directly under the text, before its actions. Stop is the main chat's red disc with a square.
 - The excerpt popover shows source text, not rendered Markdown. Removal affects only the draft. Nothing reaches the main agent until the person confirms the text with Send, Send now or Queue.
 - Keep the transcript anchored only while following the bottom, and reopen it there. Growing text never ends following; only the reader scrolling up does.
 - Enter follows the main chat: it sends with a keyboard and adds a line on a touch screen. Do not raise the on-screen keyboard over an answer. Provide keyboard alternatives to dragging. Disable the waiting pulse for reduced motion.
