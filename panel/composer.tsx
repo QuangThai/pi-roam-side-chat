@@ -8,7 +8,7 @@ import type { PanelProps } from "./props.ts";
 import { HandOff } from "./send-to-main.tsx";
 
 /** Pi's own test for a touch screen (transcript/touch.ts). */
-const isTouch = () => matchMedia("(pointer: coarse)").matches;
+export const isTouch = () => matchMedia("(pointer: coarse)").matches;
 
 // Mirror only the visible model label. The worker still resolves the authorized model.
 function ModelLabel({ column }: { column: HTMLElement }) {

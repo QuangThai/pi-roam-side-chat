@@ -5,6 +5,7 @@ import { useCallback, useLayoutEffect, useRef, useSyncExternalStore } from "reac
 import { useMainAgent } from "../conversation/main-agent.ts";
 import type { Tab } from "../conversation/types.ts";
 import { useSideStore } from "../conversation/use-side-store.ts";
+import { isTouch } from "../panel/composer.tsx";
 import { Panel } from "../panel/panel.tsx";
 import { useColumn, useColumnLayout, useColumnWidth } from "./column.ts";
 import s from "./host.module.css";
@@ -34,12 +35,20 @@ export function Bridge({ where, focus, identity }: ComposerButtonProps & { ident
 	const width = column
 		? Math.min(100 - 31000 / Math.max(740, columnWidth), Math.max(state.ratio, 32000 / Math.max(740, columnWidth)))
 		: state.ratio;
+	const returning = useRef(false);
 	const hide = () => {
 		store.hide();
-		focus();
+		returning.current = true;
 	};
 	useShortcut(column, visible, store);
 	useColumnLayout(column, state.shown, layout, width);
+	// After the layout is off: full width hides the main composer, and a hidden one takes no focus.
+	useLayoutEffect(() => {
+		if (state.shown || !returning.current) return;
+		returning.current = false;
+		// On a touch screen focus would raise the keyboard over the main chat.
+		if (!isTouch()) focus();
+	}, [state.shown, focus]);
 	const [selection, setSelection] = useTranscriptSelection(column, visible);
 	function sentToMain(handedOff?: Tab) {
 		if (handedOff) store.clearDraft(handedOff);
@@ -106,7 +115,7 @@ export function Bridge({ where, focus, identity }: ComposerButtonProps & { ident
 							select={store.select}
 							close={(key) => {
 								store.close(key);
-								if (!store.get().shown) focus();
+								returning.current = !store.get().shown;
 							}}
 							create={store.create}
 							hide={hide}
