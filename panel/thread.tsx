@@ -1,5 +1,5 @@
 import { Button } from "@earendil-works/elanor-react";
-import { ArrowDownwardIcon, ChatBubbleIcon } from "@earendil-works/pi-roam/v1/web";
+import { ArrowDownwardIcon, ChatBubbleIcon, PageConnection, useRegistry } from "@earendil-works/pi-roam/v1/web";
 import { useLayoutEffect, useRef, useState } from "react";
 import { canContinue } from "../conversation/store.ts";
 import { Action } from "./action.tsx";
@@ -18,6 +18,8 @@ export function Thread(p: PanelProps) {
 	const last = tab.turns.at(-1);
 	const reopen = p.tabs.filter((t) => t.closed).at(-1);
 	const resume = canContinue(tab);
+	const connection = useRegistry(PageConnection);
+	const offline = tab.busy && connection !== undefined && connection !== "connected";
 	function bottom() {
 		const el = viewport.current;
 		if (el) {
@@ -62,7 +64,8 @@ export function Thread(p: PanelProps) {
 					{!last && !tab.busy && !tab.error && (
 						<div className={s.empty}>
 							<ChatBubbleIcon />
-							<strong>No messages yet</strong>
+							<strong>Ask about this conversation</strong>
+							<p>Nothing here goes to the main chat until you send it.</p>
 							{reopen && (
 								<button type="button" title={reopen.title} onClick={() => p.select(reopen.id)}>
 									Reopen “{reopen.title}”
@@ -84,13 +87,15 @@ export function Thread(p: PanelProps) {
 			</div>
 			{/* biome-ignore lint/a11y/useSemanticElements: <output> is for a form's result. */}
 			<div role="status" className={s.sr}>
-				{tab.busy
-					? "Answering…"
-					: last?.stopped
-						? "Stopped"
-						: last?.role === "assistant" && !tab.error
-							? "Response complete"
-							: ""}
+				{offline
+					? "Reconnecting…"
+					: tab.busy
+						? "Answering…"
+						: last?.stopped
+							? "Stopped"
+							: last?.role === "assistant" && !tab.error
+								? "Response complete"
+								: ""}
 			</div>
 			<div className={s.dock}>
 				{away && (
@@ -100,8 +105,9 @@ export function Thread(p: PanelProps) {
 						</Action>
 					</div>
 				)}
+				{offline && <p className={s.offline}>Reconnecting…</p>}
 				{(tab.error || resume) && (
-					<div className={s.error} role="alert">
+					<div className={s.error} role={tab.error ? "alert" : undefined}>
 						<span>{tab.error}</span>
 						{(resume || !last?.cut) && (
 							<Button
