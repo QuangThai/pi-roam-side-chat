@@ -92,7 +92,7 @@ export function Thread(p: PanelProps) {
 						<div className={s.empty}>
 							<ChatBubbleIcon />
 							<strong>Ask about this conversation</strong>
-							<p>Nothing here goes to the main chat until you send it.</p>
+							<p>Nothing here goes to the main chat until you hand it off.</p>
 							{reopen && (
 								<button type="button" title={reopen.title} onClick={() => p.select(reopen.id)}>
 									Reopen “{reopen.title}”
