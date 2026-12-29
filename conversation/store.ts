@@ -4,6 +4,8 @@ export type Message = Pick<Turn, "role" | "content">;
 export type Generate = (messages: Message[], signal: AbortSignal, onText: (full: string) => void) => Promise<void>;
 type ReadContext = (signal: AbortSignal) => Promise<string>;
 type State = { tabs: Tab[]; active: string; layout: Layout; ratio: number; shown: boolean; focusKey: number };
+/** `own`: a question the person wrote, unlike the one Continue sends. */
+type Run = { controller: AbortController; own: boolean };
 type Anchor = { controller: AbortController; ready: Promise<string> };
 const id = () => crypto.randomUUID();
 const empty = (): State => ({ tabs: [], active: "", layout: "split", ratio: 45, shown: false, focusKey: 0 });
@@ -35,15 +37,31 @@ function titleOf(text: string) {
 	return line.length > 60 ? `${line.slice(0, 59).trimEnd().toWellFormed()}…` : line;
 }
 
-/** A reply was cut off and nothing else is waiting to be sent, so asking for the rest is the next step. */
-export const canContinue = (t: Tab) => !t.busy && !!t.turns.at(-1)?.cut && !t.draft.trim() && !t.excerpts.length;
+/** A reply was cut off or stopped and nothing else is waiting to be sent, so asking for the rest is the next step. */
+export function canContinue(t: Tab) {
+	const last = t.turns.at(-1);
+	return !t.busy && !!(last?.cut || last?.stopped) && !t.draft.trim() && !t.excerpts.length;
+}
+
+/** The tab once its run is stopped: text that arrived stays, and a question with no answer yet is a draft again. */
+function halted(t: Tab, own = true): Tab {
+	const [question, answer] = t.turns.slice(-2);
+	if (answer.content.trim())
+		return { ...t, busy: false, turns: [...t.turns.slice(0, -1), { ...answer, stopped: true }] };
+	const before = { ...t, busy: false, turns: t.turns.slice(0, -2) };
+	return own ? unsent(before, question.content, question.excerpts) : before;
+}
+/** Put a question back in front of anything written since. */
+function unsent(t: Tab, draft: string, excerpts: string[] = []): Tab {
+	return { ...t, draft: [draft, t.draft].filter(Boolean).join("\n"), excerpts: [...excerpts, ...t.excerpts] };
+}
 
 /** One store per mounted, authorized composer. No localStorage, no session-wide broadcast. */
 export class SideStore {
 	private state = empty();
 	private listeners = new Set<() => void>();
 	private anchors = new Map<string, Anchor>();
-	private runs = new Map<string, AbortController>();
+	private runs = new Map<string, Run>();
 	private scroll = new Map<string, number>();
 	private readonly read: ReadContext;
 	private readonly generate: Generate;
@@ -163,11 +181,8 @@ export class SideStore {
 		if (!t?.busy) return;
 		const run = this.runs.get(t.id);
 		this.runs.delete(t.id);
-		run?.abort();
-		this.change(t.id, {
-			busy: false,
-			turns: t.turns.map((m, i) => (i === t.turns.length - 1 ? { ...m, stopped: true } : m)),
-		});
+		run?.controller.abort();
+		this.change(t.id, halted(t, run?.own));
 	};
 	send = async (follow?: string) => {
 		const t = this.find();
@@ -176,8 +191,8 @@ export class SideStore {
 		const draft = follow ? "" : t.draft;
 		const excerpts = follow ? [] : t.excerpts;
 		const controller = new AbortController();
-		this.runs.set(t.id, controller);
-		const current = () => this.runs.get(t.id) === controller;
+		this.runs.set(t.id, { controller, own: !follow });
+		const current = () => this.runs.get(t.id)?.controller === controller;
 		const question: Turn = { id: id(), role: "user", content: follow ?? draft.trim(), excerpts };
 		const answer: Turn = { id: id(), role: "assistant", content: "" };
 		const turns = [...t.turns, question, answer];
@@ -213,13 +228,7 @@ export class SideStore {
 				});
 				return;
 			}
-			this.change(t.id, {
-				busy: false,
-				turns: t.turns,
-				draft: [draft, now.draft].filter(Boolean).join("\n"),
-				excerpts: [...excerpts, ...now.excerpts],
-				error,
-			});
+			this.change(t.id, { ...unsent({ ...now, turns: t.turns }, draft, excerpts), busy: false, error });
 		} finally {
 			if (current()) this.runs.delete(t.id);
 		}
@@ -234,10 +243,8 @@ export class SideStore {
 		const state = {
 			...this.state,
 			tabs: this.state.tabs.map((t) => ({
-				...t,
+				...(t.busy ? halted(t, this.runs.get(t.id)?.own) : t),
 				scroll: this.scroll.get(t.id),
-				busy: false,
-				turns: t.busy ? t.turns.map((m, i) => (i === t.turns.length - 1 ? { ...m, stopped: true } : m)) : t.turns,
 			})),
 		};
 		const anchors = new Map(this.anchors);
@@ -254,7 +261,7 @@ export class SideStore {
 		};
 	}
 	dispose = () => {
-		for (const run of this.runs.values()) run.abort();
+		for (const { controller } of this.runs.values()) controller.abort();
 		this.runs.clear();
 		for (const { controller } of this.anchors.values()) controller.abort();
 		this.anchors.clear();

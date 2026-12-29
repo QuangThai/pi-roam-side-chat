@@ -156,8 +156,8 @@ test("responsive remount transfers drafts, committed context and history without
 	const b = setup();
 	a.store.handOff()(b.store);
 	assert.ok(a.calls[0].signal.aborted);
-	assert.equal(b.tab().draft, "draft");
-	assert.ok(b.tab().turns.at(-1).stopped);
+	assert.equal(b.tab().draft, "A\ndraft");
+	assert.equal(b.tab().turns.length, 0);
 	assert.equal(b.calls.length, 0);
 	b.store.dispose();
 });
@@ -185,11 +185,37 @@ test("a follow-up after Stop still knows the part that arrived", async () => {
 		calls[1].messages.map((m) => m.content.replace(/^<main-context>.*\n/, "")),
 		["list trees", "1. Oak", "what was the first?"],
 	);
-	// Stopped before any text, there is no reply to send back.
-	store.stop();
-	store.open("and now?");
+	store.dispose();
+});
+test("Stop before any text returns the question to the draft", async () => {
+	const { store, calls, tab } = setup();
+	store.open();
+	store.addExcerpt("excerpt");
+	store.setDraft("question");
+	void store.send();
 	await tick();
-	assert.equal(calls[2].messages.length, 3);
+	store.setDraft("more");
+	store.stop();
+	assert.deepEqual([tab().turns, tab().draft, tab().excerpts], [[], "question\nmore", ["excerpt"]]);
+	assert.ok(!tab().busy && !tab().error);
+	calls[0].text("late");
+	assert.deepEqual(tab().turns, []);
+	store.dispose();
+});
+test("Continue follows Stop, and stopping it leaves no canned draft", async () => {
+	const { store, calls, tab } = setup();
+	store.open("question");
+	await tick();
+	calls[0].text("part");
+	store.stop();
+	assert.ok(canContinue(tab()));
+	store.retry();
+	await tick();
+	assert.match(calls[1].messages.at(-1).content, /^Continue/);
+	store.stop();
+	assert.equal(tab().draft, "");
+	assert.equal(tab().turns.length, 2);
+	assert.ok(canContinue(tab()));
 	store.dispose();
 });
 test("reopens at the end after reading to the end, and in place otherwise", () => {
