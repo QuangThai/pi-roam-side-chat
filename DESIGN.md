@@ -44,7 +44,7 @@ The host allocates the session split. The top tab rail and bottom composer stay 
 
 ## Elevation & Depth
 
-Use a hairline between panes and reserve shadows for the floating panel and jump-to-latest control. Take shadows from the theme or Pi's semantic tokens. Pi's popover and menu portals own overlay placement; portaled content cannot see the panel's own variables. Open a confirmation over the side chat, not over the main chat, and let its field grow with the text. Never apply a second background to assistant prose.
+Use a hairline between panes and reserve shadows for the floating panel and jump-to-latest control. Take shadows from the theme or Pi's semantic tokens. Pi's popover and menu portals own overlay placement; portaled content cannot see the panel's own variables. Open a confirmation over the side chat, not over the main chat, and let its field grow with the text. In a low window the texts shrink before the buttons leave the view. Never apply a second background to assistant prose.
 
 ## Shapes
 
@@ -54,7 +54,7 @@ Use sm for selected tabs and excerpts, md for questions and floating panel, lg f
 
 - Elanor Tabs holds open branches. Other side chats shows previews and closed branches. Hiding and closing are distinct from deleting.
 - Use Pi web icons in labeled Elanor buttons. Keep hover, focus, pressed, disabled and copy feedback native. A waiting indicator and Stop replace idle actions; completion is announced without reading each token. On failure keep text available and offer Retry. Offer Continue after a stopped or cut-off reply. While a question waits on a lost connection, say Reconnecting… above the composer. Put Stopped or Incomplete reply directly under the text, before its actions. Stop is the main chat's red disc with a square.
-- The excerpt popover shows source text, not rendered Markdown. Removal affects only the draft. Nothing reaches the main agent until the person confirms the text with Send, Send now or Queue.
+- Name an excerpt by its first words. Its popover shows source text, not rendered Markdown. Removal affects only the draft. Nothing reaches the main agent until the person confirms the text with Send, Send now or Queue.
 - Keep the transcript anchored only while following the bottom, and reopen it there. Growing text never ends following; only the reader scrolling up does. Anywhere else, keep the text at the top of the view where it is when the width or layout changes, and return to it when the tab opens again.
 - Enter follows the main chat: it sends with a keyboard and adds a line on a touch screen. Do not raise the on-screen keyboard over an answer. Provide keyboard alternatives to dragging. Disable the waiting pulse for reduced motion.
 
