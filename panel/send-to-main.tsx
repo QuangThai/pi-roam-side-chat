@@ -14,8 +14,9 @@ function Confirm({
 	title,
 	label,
 	initial,
-	context,
+	context: readContext,
 	compose = (text) => text,
+	align,
 	onSent,
 	trigger,
 }: {
@@ -24,14 +25,16 @@ function Confirm({
 	/** The field's name. */
 	label: string;
 	initial: string;
-	/** Sent along, shown but not edited. */
-	context?: string;
-	compose?: (text: string) => string;
+	/** Sent along, shown but not edited. Read as the popover opens, so what was shown is what goes. */
+	context?: () => string;
+	compose?: (text: string, context: string) => string;
+	align: "start" | "end";
 	onSent?: () => void;
 	trigger: (sent: Sent | undefined) => { button: ReactElement; content: ReactNode };
 }) {
 	const popup = usePopup();
 	const [text, setText] = useState("");
+	const [context, setContext] = useState<string>();
 	const [busy, setBusy] = useState(false);
 	const [sending, setSending] = useState(false);
 	const [error, setError] = useState<string>();
@@ -50,7 +53,7 @@ function Confirm({
 			setBusy(true);
 			return;
 		}
-		const body = compose(text);
+		const body = compose(text, context ?? "");
 		// Pressing again after a lost connection must not send the same text twice.
 		if (attempt.current.body !== body) attempt.current = { body, id: newSendId() };
 		setSending(true);
@@ -74,6 +77,7 @@ function Confirm({
 				onOpenChange: (open) => {
 					if (open) {
 						setText(initial);
+						setContext(readContext?.());
 						setBusy(main.busy());
 						setError(undefined);
 					}
@@ -84,7 +88,13 @@ function Confirm({
 		>
 			<Popover.Trigger render={button}>{content}</Popover.Trigger>
 			<Popover.Portal>
-				<Popover.Positioner side="top" align="end" sideOffset={10}>
+				<Popover.Positioner
+					side="top"
+					align={align}
+					alignOffset={align === "end" ? -40 : 0}
+					sideOffset={10}
+					collisionPadding={8}
+				>
 					<Popover.Popup className={s.popup}>
 						<Popover.Title>{title}</Popover.Title>
 						<TextArea
@@ -144,6 +154,7 @@ export function SendAnswer({ main, text, onSent }: { main: MainAgent; text: stri
 			title="Send to main chat"
 			label="Message to the main chat"
 			initial={text}
+			align="start"
 			onSent={onSent}
 			trigger={(sent) => ({
 				button: (
@@ -161,15 +172,15 @@ export function SendAnswer({ main, text, onSent }: { main: MainAgent; text: stri
 
 /** The whole side chat, with what the main agent should do about it. An unsent draft is that request. */
 export function HandOff({ main, tab, onSent }: { main: MainAgent; tab: Tab; onSent: (tab: Tab) => void }) {
-	const context = handoffContext(tab.turns, tab.excerpts);
 	return (
 		<Confirm
 			main={main}
 			title="Hand off to main agent"
 			label="What the main agent should do"
 			initial={tab.draft.trim() || "Implement what we settled on in this side chat."}
-			context={context}
-			compose={(text) => handoffText(text, context)}
+			align="end"
+			context={() => handoffContext(tab.turns, tab.excerpts)}
+			compose={handoffText}
 			onSent={() => onSent(tab)}
 			trigger={(sent) => ({
 				button: <Button hierarchy="tertiary" title="Hand off to main agent" />,

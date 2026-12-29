@@ -119,7 +119,8 @@
 	}
 	.answer:hover .actions,
 	.answer:focus-within .actions,
-	.answer:last-child .actions {
+	.answer:last-child .actions,
+	.answer .actions:has([data-popup-open]) {
 		opacity: 1;
 	}
 }

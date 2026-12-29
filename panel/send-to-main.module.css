@@ -8,7 +8,10 @@
 }
 .popup .text {
 	width: 100%;
-	max-height: 40dvh;
+	/* As tall as the text needs: it is there to be read before it goes. */
+	field-sizing: content;
+	min-height: calc(3lh + 1rem);
+	max-height: 48dvh;
 	resize: none;
 }
 .context,
