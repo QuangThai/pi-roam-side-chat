@@ -1,5 +1,6 @@
 .popup {
-	display: grid;
+	display: flex;
+	flex-direction: column;
 	gap: 0.75rem;
 	width: min(28rem, 88vw);
 	max-height: min(75dvh, var(--available-height));
@@ -45,4 +46,20 @@
 }
 .row :first-child {
 	margin-inline-end: auto;
+}
+/* In a low window the texts give way, so the buttons stay in view. */
+.popup > * {
+	flex: none;
+}
+.popup > .text {
+	flex: 0 1 auto;
+}
+.popup > .context {
+	flex: 0 1 auto;
+	min-height: 1.5rem;
+	overflow: auto;
+}
+.popup > .context[open] {
+	flex-shrink: 4;
+	min-height: 5rem;
 }
