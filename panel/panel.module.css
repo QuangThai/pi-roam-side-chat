@@ -94,8 +94,9 @@
 }
 /* The box is the visible tab: its title and its close button share one ground. */
 .tabBox {
-	min-width: 0;
-	flex: none;
+	/* Others give way first; past these widths the row scrolls. */
+	min-width: 5rem;
+	flex: 0 1 auto;
 	display: flex;
 	align-items: center;
 	max-width: min(13rem, 100%);
@@ -117,6 +118,8 @@
 }
 .tabs button.tab {
 	min-width: 0;
+	min-width: min(10rem, 100%);
+	flex-shrink: 0.25;
 	min-height: 0;
 	flex: 0 1 auto;
 	display: flex;
@@ -163,6 +166,7 @@
 	background: transparent;
 	border-color: transparent;
 	max-width: 100%;
+	min-width: 0;
 }
 .tabs[data-single="true"] button.tab {
 	padding-inline-start: 0.25rem;
@@ -177,6 +181,24 @@
 }
 .space {
 	flex: 1;
+}
+/* Still answering. */
+.tab .dot {
+	flex: none;
+	width: 0.375rem;
+	height: 0.375rem;
+	border-radius: 50%;
+	background: var(--semantic-color-text-on-secondary-fill-information);
+}
+@media (prefers-reduced-motion: no-preference) {
+	.tab .dot {
+		animation: pulse 850ms ease-in-out infinite alternate;
+	}
+}
+@keyframes pulse {
+	from {
+		opacity: 0.35;
+	}
 }
 .grip {
 	appearance: none;
