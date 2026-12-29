@@ -30,6 +30,11 @@ export function requestMessages(anchor: string, turns: Turn[], question: Turn): 
 	return messages;
 }
 
+function titleOf(text: string) {
+	const line = text.trim().replace(/\s+/g, " ");
+	return line.length > 60 ? `${line.slice(0, 59).trimEnd().toWellFormed()}…` : line;
+}
+
 /** A reply was cut off and nothing else is waiting to be sent, so asking for the rest is the next step. */
 export const canContinue = (t: Tab) => !t.busy && !!t.turns.at(-1)?.cut && !t.draft.trim() && !t.excerpts.length;
 
@@ -175,9 +180,7 @@ export class SideStore {
 		const answer: Turn = { id: id(), role: "assistant", content: "" };
 		const turns = [...t.turns, question, answer];
 		this.change(t.id, {
-			title: t.turns.length
-				? t.title
-				: (question.content || t.excerpts[0]).replace(/\s+/g, " ").slice(0, 60).toWellFormed(),
+			title: t.turns.length ? t.title : titleOf(question.content || t.excerpts[0]),
 			turns,
 			busy: true,
 			error: undefined,
