@@ -52,12 +52,17 @@ export function useColumnLayout(column: HTMLElement | null, shown: boolean, layo
 	useLayoutEffect(() => {
 		if (!column || !shown) return;
 		column.classList.add(s.column);
-		column.dataset.sideLayout = layout;
-		if (layout === "split") column.style.setProperty("--side-width", `${width}%`);
 		return () => {
 			column.classList.remove(s.column);
 			delete column.dataset.sideLayout;
 			column.style.removeProperty("--side-width");
 		};
+	}, [column, shown]);
+	// Changed in place: taking the layout off first would draw the panel at full width for a moment and move its scroll.
+	useLayoutEffect(() => {
+		if (!column || !shown) return;
+		column.dataset.sideLayout = layout;
+		if (layout === "split") column.style.setProperty("--side-width", `${width}%`);
+		else column.style.removeProperty("--side-width");
 	}, [column, shown, layout, width]);
 }

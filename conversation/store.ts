@@ -1,14 +1,28 @@
-import type { Layout, Tab, Turn } from "./types.ts";
+import type { Layout, Place, Tab, Turn } from "./types.ts";
 
 export type Message = Pick<Turn, "role" | "content">;
 export type Generate = (messages: Message[], signal: AbortSignal, onText: (full: string) => void) => Promise<void>;
 type ReadContext = (signal: AbortSignal) => Promise<string>;
-type State = { tabs: Tab[]; active: string; layout: Layout; ratio: number; shown: boolean; focusKey: number };
+type State = {
+	tabs: Tab[];
+	active: string;
+	layout: Layout;
+	ratio: number;
+	shown: boolean;
+	focusKey: number;
+};
 /** `own`: a question the person wrote, unlike the one Continue sends. */
 type Run = { controller: AbortController; own: boolean };
 type Anchor = { controller: AbortController; ready: Promise<string> };
 const id = () => crypto.randomUUID();
-const empty = (): State => ({ tabs: [], active: "", layout: "split", ratio: 45, shown: false, focusKey: 0 });
+const empty = (): State => ({
+	tabs: [],
+	active: "",
+	layout: "split",
+	ratio: 45,
+	shown: false,
+	focusKey: 0,
+});
 
 function asMessage(turn: Turn): Message {
 	const quotes = turn.excerpts?.map((text) => `<excerpt>${JSON.stringify(text)}</excerpt>\n`).join("") ?? "";
@@ -62,7 +76,7 @@ export class SideStore {
 	private listeners = new Set<() => void>();
 	private anchors = new Map<string, Anchor>();
 	private runs = new Map<string, Run>();
-	private scroll = new Map<string, number>();
+	private scroll = new Map<string, Place>();
 	private readonly read: ReadContext;
 	private readonly generate: Generate;
 	constructor(read: ReadContext, generate: Generate) {
@@ -157,10 +171,10 @@ export class SideStore {
 	resize = (n: number) => {
 		if (Number.isFinite(n)) this.update({ ratio: Math.max(25, Math.min(75, n)) });
 	};
-	/** No `top` means at the end, which moves with the width and the text: reopen there, not at an old offset. */
-	saveScroll = (key: string, top?: number) => {
-		if (top === undefined) this.scroll.delete(key);
-		else this.scroll.set(key, top);
+	/** No `place` means at the end, which moves as text arrives: reopen there. */
+	saveScroll = (key: string, place?: Place) => {
+		if (!place) this.scroll.delete(key);
+		else this.scroll.set(key, place);
 	};
 	setDraft = (draft: string) => this.change(this.state.active, { draft, error: undefined });
 	addExcerpt = (text: string) => {

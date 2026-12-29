@@ -1,5 +1,5 @@
 import type { MainAgent } from "../conversation/main-agent.ts";
-import type { Layout, Tab } from "../conversation/types.ts";
+import type { Layout, Place, Tab } from "../conversation/types.ts";
 
 export interface PanelProps {
 	tabs: Tab[]; // includes closed tabs for history
@@ -25,6 +25,6 @@ export interface PanelProps {
 	main: MainAgent;
 	/** Something went to the main chat; `handedOff` is the tab whose draft went with it. */
 	sentToMain(handedOff?: Tab): void;
-	/** No `top`: the reader is at the end. */
-	saveScroll(id: string, top?: number): void;
+	/** No `place`: the reader is at the end. */
+	saveScroll(id: string, place?: Place): void;
 }

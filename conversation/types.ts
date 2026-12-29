@@ -6,6 +6,8 @@ export type Turn = {
 	stopped?: boolean;
 	cut?: boolean;
 };
+/** Where the reader is: which piece of text is at the top of the view, and how far from the top it starts. */
+export type Place = { index: number; top: number };
 export type Tab = {
 	id: string;
 	title: string;
@@ -15,6 +17,6 @@ export type Tab = {
 	busy: boolean;
 	error?: string;
 	closed: boolean;
-	scroll?: number;
+	scroll?: Place;
 };
 export type Layout = "split" | "expanded" | "mini";

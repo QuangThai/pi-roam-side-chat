@@ -223,10 +223,11 @@ test("reopens at the end after reading to the end, and in place otherwise", () =
 	store.open();
 	store.setDraft("keep");
 	const { id } = tab();
-	store.saveScroll(id, 120);
+	const place = { index: 3, top: -8 };
+	store.saveScroll(id, place);
 	store.hide();
 	store.open();
-	assert.equal(tab().scroll, 120);
+	assert.equal(tab().scroll, place);
 	store.saveScroll(id);
 	store.hide();
 	store.open();

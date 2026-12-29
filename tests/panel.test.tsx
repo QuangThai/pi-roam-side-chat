@@ -3,10 +3,11 @@ import { it } from "node:test";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { pageStandIns } from "@earendil-works/pi-roam/v1/testing/page";
 import type { MainAgent } from "../conversation/main-agent.ts";
-import type { Tab } from "../conversation/types.ts";
+import type { Place, Tab } from "../conversation/types.ts";
 import { Composer } from "../panel/composer.tsx";
 import type { PanelProps } from "../panel/props.ts";
 import { HandOff, SendAnswer } from "../panel/send-to-main.tsx";
+import { Thread } from "../panel/thread.tsx";
 
 type Sent = { text: string; delivery: string };
 function agent(state: { working: boolean; failure?: string }) {
@@ -137,4 +138,61 @@ it("names main's model while the main chat is hidden", () =>
 			'<button data-providers-model-trigger style="visibility:hidden"><span data-providers-name>Model A</span><span>(Provider)</span></button>';
 		render(composer({}, [], footer));
 		assert.equal((await screen.findByTitle("Same model as main chat: Model A")).textContent, "Model A");
+	}));
+
+it("keeps the end or the reader's place when the width changes, and leaves the end only for the reader", () =>
+	withPage(async ({ render, screen }) => {
+		touch(false);
+		const saved: (Place | undefined)[] = [];
+		let resized = () => {};
+		const before = Object.getOwnPropertyDescriptor(globalThis, "ResizeObserver")!;
+		const Observer = class {
+			constructor(run: () => void) {
+				resized = run;
+			}
+			observe() {}
+			unobserve() {}
+			disconnect() {}
+		};
+		Object.defineProperty(globalThis, "ResizeObserver", { configurable: true, value: Observer });
+		try {
+			const props = {
+				tab,
+				tabs: [tab],
+				container: document.createElement("div"),
+				focusKey: 0,
+				main: agent({ working: false }).main,
+				saveScroll: (_: string, place?: Place) => saved.push(place),
+			} as unknown as PanelProps;
+			render(<Thread {...props} />);
+			const view = await screen.findByRole("region", { name: "Side chat messages" });
+			const size = { scrollHeight: 1000, clientHeight: 400, clientWidth: 800 };
+			for (const key of Object.keys(size) as (keyof typeof size)[])
+				Object.defineProperty(view, key, { configurable: true, get: () => size[key] });
+			let textTop = 690;
+			const text = await screen.findByText("Use total.");
+			text.getBoundingClientRect = () => new DOMRect(0, textTop - view.scrollTop, 100, 30);
+			const scroll = (top: number) => {
+				view.scrollTop = top;
+				view.dispatchEvent(new Event("scroll"));
+			};
+			resized();
+			scroll(600);
+			// Wider for a moment: the browser moves the position back before the text wraps again.
+			Object.assign(size, { clientWidth: 500, scrollHeight: 1500 });
+			scroll(500);
+			resized();
+			assert.equal(view.scrollTop, 1500);
+			scroll(1100);
+			scroll(700);
+			resized();
+			assert.equal(view.scrollTop, 700);
+			assert.deepEqual(saved, [undefined, undefined, { index: 1, top: -10 }]);
+			// The same text stays at the top when what is above it wraps differently.
+			textTop = 400;
+			resized();
+			assert.equal(view.scrollTop, 410);
+		} finally {
+			Object.defineProperty(globalThis, "ResizeObserver", before);
+		}
 	}));
