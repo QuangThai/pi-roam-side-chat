@@ -18,8 +18,8 @@ Each question is a separate request to the conversation's model and may cost mon
 
 - Press **Ctrl+;** or choose **Side chat** in the **+** menu.
 - On a Pi with the [optional patch](#optional-btw-and-side-commands), type `/btw question` or `/side question`. The command alone opens the panel. If the current tab is busy or holds a draft, the question opens in a new tab.
-- **Enter** sends and **Shift+Enter** adds a line.
-- **Stop** ends only the side answer. A reply cut off part-way is kept, and **Continue** asks for the rest.
+- **Enter** sends and **Shift+Enter** adds a line. On a touch screen, **Enter** adds a line and the button sends, as in the main chat.
+- **Stop** ends only the side answer. The text that arrived stays, and follow-up questions can refer to it. When a reply is cut off by a limit or an error, **Continue** asks for the rest.
 
 ### Send work to the main agent
 
@@ -60,7 +60,7 @@ You need Git and Node.js 26.15.1 or later.
 ```sh
 npm ci
 npm run check     # TypeScript, Biome and Pi's plugin check
-npm test
+npm test          # Logic tests, then panel tests in jsdom
 npm run format    # Apply Biome's fixes
 ```
 
