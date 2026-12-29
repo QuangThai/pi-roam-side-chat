@@ -11,7 +11,8 @@ export function Excerpt({ text, remove }: { text: string; remove?: () => void })
 			<Popover.Root modal>
 				<Popover.Trigger className={s.preview} title="Preview excerpt">
 					<DescriptionIcon />
-					Excerpt
+					{/* Its first words, to tell one from another. */}
+					<span>{text.trim().slice(0, 80).replace(/\s+/g, " ")}</span>
 				</Popover.Trigger>
 				<Popover.Portal>
 					<Popover.Positioner side="top" sideOffset={6}>

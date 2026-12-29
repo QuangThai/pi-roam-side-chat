@@ -9,6 +9,7 @@ import type { Place, Tab } from "../conversation/types.ts";
 import { useColumnLayout, useReturnFocus } from "../host/column.ts";
 import { useTranscriptSelection } from "../host/selection.ts";
 import { Composer } from "../panel/composer.tsx";
+import { Excerpt } from "../panel/excerpt.tsx";
 import type { PanelProps } from "../panel/props.ts";
 import { HandOff, SendAnswer } from "../panel/send-to-main.tsx";
 import { TabStrip } from "../panel/tab-strip.tsx";
@@ -294,4 +295,12 @@ it("keeps the button beside the selected text as the main chat scrolls, and hide
 			Range.prototype.getBoundingClientRect = range;
 			column.remove();
 		}
+	}));
+
+it("names an excerpt by its first words and previews all of it", () =>
+	withPage(async ({ render, screen, user }) => {
+		render(<Excerpt text={"  const total =\n\tsum(items);"} />);
+		await user.click(await screen.findByRole("button", { name: "const total = sum(items);" }));
+		const dialog = await screen.findByRole("dialog");
+		assert.equal(dialog.querySelector("pre")?.textContent, "  const total =\n\tsum(items);");
 	}));

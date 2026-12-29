@@ -41,6 +41,19 @@
 }
 .preview {
 	padding: 2px 7px;
+	min-width: 0;
+}
+.preview span {
+	max-width: 9rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+/* Two to a row on a phone and in the floating panel. */
+@container (inline-size < 26rem) {
+	.preview span {
+		max-width: 5.25rem;
+	}
 }
 .popup {
 	display: grid;
