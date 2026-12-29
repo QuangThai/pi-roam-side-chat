@@ -120,6 +120,13 @@
 	/* As wide as its title, which has a limit of its own below. */
 	min-width: max-content;
 }
+/* Every border shows in forced colors, so the open tab needs a mark of its own. */
+@media (forced-colors: active) {
+	.tabs[data-single="false"] .tabBox[data-active] {
+		outline: 2px solid Highlight;
+		outline-offset: -2px;
+	}
+}
 .tabs button.tab {
 	min-width: 0;
 	min-height: 0;
