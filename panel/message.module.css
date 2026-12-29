@@ -32,10 +32,17 @@
 	min-width: 0;
 	/* Break long words without letting table columns shrink to single letters. */
 	overflow-wrap: break-word;
-}
-/* A question belongs to the answer below it: more room above than under. */
-.question:not(:first-child) {
+	/*
+	 * With the row of actions between them, an answer and the next question stand as far apart as in the main chat.
+	 * A question stands nearer to its own answer.
+	 */
 	margin-top: 0.75rem;
+}
+/* The floating panel has less height to give. */
+@container (inline-size < 26rem) {
+	.answer {
+		margin-top: 0.25rem;
+	}
 }
 .quoted {
 	display: flex;
@@ -101,6 +108,9 @@
 	font: inherit;
 }
 @media (width < 48rem), (pointer: coarse) {
+	.answer {
+		margin-top: 0;
+	}
 	.answer .actions {
 		--action-size: 2.5rem;
 		margin-top: 0;
