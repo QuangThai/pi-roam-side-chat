@@ -1,7 +1,7 @@
 import { createPortal } from "@earendil-works/pi-roam/v1/web";
 import { usePaneShown } from "@earendil-works/pi-roam/v1/web/layout";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
-import { useCallback, useLayoutEffect, useRef, useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { useMainAgent } from "../conversation/main-agent.ts";
 import type { Tab } from "../conversation/types.ts";
 import { useSideStore } from "../conversation/use-side-store.ts";
@@ -43,17 +43,11 @@ export function Bridge({ where, focus, identity }: ComposerButtonProps & { ident
 	useColumnLayout(column, state.shown, layout, width);
 	useReturnFocus(returning, state.shown, focus);
 	const [selection, setSelection] = useTranscriptSelection(column, visible);
-	function sentToMain(handedOff?: Tab) {
-		if (handedOff) store.clearDraft(handedOff);
+	function handedOff(sent: Tab) {
+		store.clearDraft(sent);
 		// Full width covers the main chat, where the message just went.
 		if (layout === "expanded") hide();
 	}
-	// One function for the panel's life, so that a keystroke doesn't redraw every message that holds it.
-	const latest = useRef(sentToMain);
-	useLayoutEffect(() => {
-		latest.current = sentToMain;
-	});
-	const onSentToMain = useCallback((handedOff?: Tab) => latest.current(handedOff), []);
 	return (
 		<>
 			<span hidden data-side-launch="" ref={button} className={s.anchor} />
@@ -113,14 +107,12 @@ export function Bridge({ where, focus, identity }: ComposerButtonProps & { ident
 							create={store.create}
 							hide={hide}
 							setDraft={store.setDraft}
-							addExcerpt={store.addExcerpt}
 							removeExcerpt={store.removeExcerpt}
 							send={store.send}
 							stop={store.stop}
-							retry={store.retry}
 							saveScroll={store.saveScroll}
 							main={main}
-							sentToMain={onSentToMain}
+							handedOff={handedOff}
 						/>
 					</div>,
 					column,

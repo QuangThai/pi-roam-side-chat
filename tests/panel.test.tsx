@@ -10,8 +10,8 @@ import { useColumnLayout, useReturnFocus } from "../host/column.ts";
 import { useTranscriptSelection } from "../host/selection.ts";
 import { Composer } from "../panel/composer.tsx";
 import { Excerpt } from "../panel/excerpt.tsx";
+import { HandOff } from "../panel/hand-off.tsx";
 import type { PanelProps } from "../panel/props.ts";
-import { HandOff, SendAnswer } from "../panel/send-to-main.tsx";
 import { TabStrip } from "../panel/tab-strip.tsx";
 import { Thread } from "../panel/thread.tsx";
 
@@ -63,7 +63,6 @@ function composer(patch: Partial<Tab>, calls: string[], footer = "") {
 		send: () => calls.push("send"),
 		stop: () => calls.push("stop"),
 		setDraft: () => {},
-		addExcerpt: () => {},
 	} as unknown as PanelProps;
 	return <Composer {...props} onSend={() => {}} />;
 }
@@ -72,37 +71,38 @@ function touch(coarse: boolean) {
 	window.matchMedia = (() => query) as unknown as typeof window.matchMedia;
 }
 
-it("sends an answer to main only once Send is pressed", () =>
+it("hands off only once Send is pressed", () =>
 	withPage(async ({ render, screen, user }) => {
 		const { main, sent } = agent({ working: false });
-		render(<SendAnswer main={main} text="Use total." onSent={() => {}} />);
-		await user.click(await screen.findByRole("button", { name: "Send to main chat" }));
+		render(<HandOff main={main} tab={tab} onSent={() => {}} />);
+		await user.click(await screen.findByRole("button", { name: "Hand off" }));
 		await user.click(await screen.findByRole("button", { name: "Cancel" }));
 		assert.deepEqual(sent, []);
-		await user.click(await screen.findByRole("button", { name: "Send to main chat" }));
+		await user.click(await screen.findByRole("button", { name: "Hand off" }));
 		await user.click(await screen.findByRole("button", { name: "Send" }));
-		assert.deepEqual(sent, [{ text: "Use total.", delivery: "steer" }]);
+		assert.deepEqual([sent.length, sent[0].delivery], [1, "steer"]);
+		assert.match(sent[0].text, /^Implement what we settled on/);
 	}));
 
 it("asks again when a run began while the message was open", () =>
 	withPage(async ({ render, screen, user }) => {
 		const state = { working: false };
 		const { main, sent } = agent(state);
-		render(<SendAnswer main={main} text="Use total." onSent={() => {}} />);
-		await user.click(await screen.findByRole("button", { name: "Send to main chat" }));
+		render(<HandOff main={main} tab={tab} onSent={() => {}} />);
+		await user.click(await screen.findByRole("button", { name: "Hand off" }));
 		state.working = true;
 		await user.click(await screen.findByRole("button", { name: "Send" }));
 		assert.deepEqual(sent, []);
 		await user.click(await screen.findByRole("button", { name: "Queue" }));
-		assert.deepEqual(sent, [{ text: "Use total.", delivery: "followUp" }]);
+		assert.deepEqual([sent.length, sent[0].delivery], [1, "followUp"]);
 	}));
 
 it("keeps a refused message open and repeats it under the same id", () =>
 	withPage(async ({ render, screen, user }) => {
 		const state: { working: boolean; failure?: string } = { working: false, failure: "Connection lost" };
 		const { main, sent, ids } = agent(state);
-		render(<SendAnswer main={main} text="Use total." onSent={() => {}} />);
-		await user.click(await screen.findByRole("button", { name: "Send to main chat" }));
+		render(<HandOff main={main} tab={tab} onSent={() => {}} />);
+		await user.click(await screen.findByRole("button", { name: "Hand off" }));
 		await user.click(await screen.findByRole("button", { name: "Send" }));
 		assert.equal((await screen.findByRole("alert")).textContent, "Connection lost");
 		state.failure = undefined;
@@ -252,19 +252,6 @@ it("goes back to the main chat only once the panel no longer covers it", () =>
 		assert.deepEqual(layouts, [undefined]);
 	}));
 
-it("moves on to the question after adding an excerpt", () =>
-	withPage(async ({ render, screen, user }) => {
-		touch(false);
-		render(composer({}, []));
-		await user.click(await screen.findByRole("button", { name: "Add excerpt" }));
-		await user.type(await screen.findByLabelText("Excerpt"), "abc");
-		const [add] = (await screen.findAllByRole("button", { name: "Add excerpt" })).filter((b) => b.textContent);
-		await user.click(add);
-		const question = await screen.findByLabelText("Side chat question");
-		for (let i = 0; i < 50 && document.activeElement !== question; i++) await new Promise((r) => setTimeout(r, 20));
-		assert.equal(document.activeElement, question);
-	}));
-
 it("keeps the button beside the selected text as the main chat scrolls, and hides it with the text", () =>
 	withPage(async ({ render, screen }) => {
 		const column = document.createElement("div");
@@ -306,9 +293,13 @@ it("names an excerpt by its first words and previews all of it", () =>
 	}));
 
 for (const [title, patch, expected] of [
-	["offers Continue under a stopped reply", { turns: [tab.turns[0], { ...tab.turns[1], stopped: true }] }, "Continue"],
+	[
+		"offers no Retry for a cut-off reply",
+		{ error: "Too slow", turns: [tab.turns[0], { ...tab.turns[1], cut: true }] },
+		undefined,
+	],
 	["offers Retry after a failure", { error: "Connection lost", draft: "Why?" }, "Retry"],
-	["offers neither for a question that must change", { error: "Too long", draft: "Why?", mustEdit: true }, undefined],
+	["offers no Retry for a question that must change", { error: "Too long", draft: "Why?", mustEdit: true }, undefined],
 ] as const)
 	it(title, () =>
 		withPage(async ({ render, screen, user }) => {
@@ -321,13 +312,13 @@ for (const [title, patch, expected] of [
 				focusKey: 0,
 				main: agent({ working: false }).main,
 				saveScroll: () => {},
-				retry: () => {
+				send: () => {
 					asked++;
 				},
 			} as unknown as PanelProps;
 			render(<Thread {...props} />);
 			await screen.findByRole("region", { name: "Side chat messages" });
-			const offered = screen.queryAllByRole("button", { name: /^(Continue|Retry)$/ });
+			const offered = screen.queryAllByRole("button", { name: "Retry" });
 			assert.deepEqual(
 				offered.map((b) => b.textContent),
 				expected ? [expected] : [],

@@ -54,7 +54,7 @@
 }
 .controls {
 	display: grid;
-	grid-template-columns: var(--control-size) minmax(0, 1fr) auto var(--control-size);
+	grid-template-columns: minmax(0, 1fr) auto var(--control-size);
 	align-items: center;
 	gap: 0.25rem 0.5rem;
 }
@@ -67,7 +67,8 @@
 	text-overflow: ellipsis;
 }
 .model {
-	padding-inline: 0.25rem;
+	/* On the edge of the text above it. */
+	padding-inline: 0.5rem 0;
 	min-width: 0;
 }
 .composer .controls button {

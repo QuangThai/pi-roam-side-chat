@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canContinue, requestMessages, SideStore } from "../conversation/store.ts";
+import { requestMessages, SideStore } from "../conversation/store.ts";
 
 const tick = () => new Promise((r) => setImmediate(r));
 function setup() {
@@ -74,12 +74,12 @@ test("retry restores unsent text and excerpts without overwriting edits", async 
 	await tick();
 	assert.equal(tab().draft, "separate\ndraft");
 	assert.equal(tab().error, "offline");
-	store.retry();
+	void store.send();
 	await tick();
 	assert.equal(calls.length, 2);
 	store.dispose();
 });
-test("a reply cut off midway is kept, and continuing leaves the draft alone", async () => {
+test("a reply cut off midway is kept, and the draft is left alone", async () => {
 	const { store, calls, tab } = setup();
 	store.open("question");
 	await tick();
@@ -91,23 +91,10 @@ test("a reply cut off midway is kept, and continuing leaves the draft alone", as
 	assert.ok(tab().turns.at(-1).cut);
 	assert.equal(tab().draft, "writing");
 	assert.match(tab().error, /length limit/);
-	assert.equal(canContinue(tab()), false);
-	store.setDraft("");
-	assert.ok(canContinue(tab()));
-	store.retry();
-	store.setDraft("writing");
+	void store.send();
 	await tick();
 	assert.equal(calls[1].messages.at(-2).content, "first half");
-	assert.match(calls[1].messages.at(-1).content, /^Continue/);
-	assert.equal(tab().draft, "writing");
-	calls[1].reject(new Error("offline"));
-	await tick();
-	assert.equal(tab().draft, "writing");
-	assert.ok(tab().turns.at(-1).cut);
-	// A restored question of the person's own is what Retry sends, not the canned one.
-	store.retry();
-	await tick();
-	assert.equal(calls[2].messages.at(-1).content, "writing");
+	assert.equal(calls[1].messages.at(-1).content, "writing");
 	store.dispose();
 });
 test("closing forgets an unused tab and keeps a used one to reopen", async () => {
@@ -200,22 +187,6 @@ test("Stop before any text returns the question to the draft", async () => {
 	assert.ok(!tab().busy && !tab().error);
 	calls[0].text("late");
 	assert.deepEqual(tab().turns, []);
-	store.dispose();
-});
-test("Continue follows Stop, and stopping it leaves no canned draft", async () => {
-	const { store, calls, tab } = setup();
-	store.open("question");
-	await tick();
-	calls[0].text("part");
-	store.stop();
-	assert.ok(canContinue(tab()));
-	store.retry();
-	await tick();
-	assert.match(calls[1].messages.at(-1).content, /^Continue/);
-	store.stop();
-	assert.equal(tab().draft, "");
-	assert.equal(tab().turns.length, 2);
-	assert.ok(canContinue(tab()));
 	store.dispose();
 });
 test("reopens at the end after reading to the end, and in place otherwise", () => {

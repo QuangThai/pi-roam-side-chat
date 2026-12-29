@@ -6,13 +6,11 @@ import {
 	type MarkdownHeadingProps,
 	useMarkdownBlockOpen,
 } from "@earendil-works/elanor-markdown/react";
-import { Button, CopyButton, Heading } from "@earendil-works/elanor-react";
+import { CopyButton, Heading } from "@earendil-works/elanor-react";
 import { memo } from "react";
 import type { Turn } from "../conversation/types.ts";
 import { Excerpt } from "./excerpt.tsx";
 import s from "./message.module.css";
-import type { PanelProps } from "./props.ts";
-import { SendAnswer } from "./send-to-main.tsx";
 
 // Main's answers start headings one level down and at a chat's size (Pi's answer-markdown.tsx). Match both.
 const LEVEL = { 1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 6 } as const;
@@ -43,20 +41,7 @@ const Answer = memo(function Answer({ text, writing }: { text: string; writing: 
 });
 
 /** Redrawn only for its own turn: typing a draft or streaming another answer leaves it alone. */
-export const Message = memo(function Message({
-	turn,
-	writing,
-	main,
-	onSent,
-	onContinue,
-}: {
-	turn: Turn;
-	writing: boolean;
-	main: PanelProps["main"];
-	onSent: () => void;
-	/** Asks for the rest of a stopped or cut-off reply. */
-	onContinue?: () => void;
-}) {
+export const Message = memo(function Message({ turn, writing }: { turn: Turn; writing: boolean }) {
 	const { content, role, stopped, cut } = turn;
 	return (
 		<article aria-label={role === "user" ? "You" : "Pi"} className={role === "user" ? s.question : s.answer}>
@@ -76,20 +61,10 @@ export const Message = memo(function Message({
 				<>
 					{content && <Answer text={content} writing={writing} />}
 					{writing && !content && <Waiting />}
-					{(stopped || cut) && (
-						<div className={s.ended}>
-							<small className={s.muted}>{cut ? "Incomplete reply" : "Stopped"}</small>
-							{onContinue && (
-								<Button hierarchy="secondary" onClick={onContinue}>
-									Continue
-								</Button>
-							)}
-						</div>
-					)}
+					{(stopped || cut) && <small className={s.muted}>{cut ? "Incomplete reply" : "Stopped"}</small>}
 					{content && !writing && (
 						<div className={s.actions}>
 							<CopyButton value={content} title="Copy" />
-							<SendAnswer main={main} text={content} onSent={onSent} />
 						</div>
 					)}
 				</>

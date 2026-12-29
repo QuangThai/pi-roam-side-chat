@@ -12,8 +12,6 @@ type State = {
 	shown: boolean;
 	focusKey: number;
 };
-/** `own`: a question the person wrote, unlike the one Continue sends. */
-type Run = { controller: AbortController; own: boolean };
 type Anchor = { controller: AbortController; ready: Promise<string> };
 const id = () => crypto.randomUUID();
 const empty = (): State => ({
@@ -54,19 +52,12 @@ function titleOf(text: string) {
 	return line.length > 60 ? `${line.slice(0, 59).trimEnd().toWellFormed()}…` : line;
 }
 
-/** A reply was cut off or stopped and nothing else is waiting to be sent, so asking for the rest is the next step. */
-export function canContinue(t: Tab) {
-	const last = t.turns.at(-1);
-	return !t.busy && !!(last?.cut || last?.stopped) && !t.draft.trim() && !t.excerpts.length;
-}
-
 /** The tab once its run is stopped: text that arrived stays, and a question with no answer yet is a draft again. */
-function halted(t: Tab, own = true): Tab {
+function halted(t: Tab): Tab {
 	const [question, answer] = t.turns.slice(-2);
 	if (answer.content.trim())
 		return { ...t, busy: false, turns: [...t.turns.slice(0, -1), { ...answer, stopped: true }] };
-	const before = { ...t, busy: false, turns: t.turns.slice(0, -2) };
-	return own ? unsent(before, question.content, question.excerpts) : before;
+	return unsent({ ...t, busy: false, turns: t.turns.slice(0, -2) }, question.content, question.excerpts);
 }
 /** Put a question back in front of anything written since. */
 function unsent(t: Tab, draft: string, excerpts: string[] = []): Tab {
@@ -78,7 +69,7 @@ export class SideStore {
 	private state = empty();
 	private listeners = new Set<() => void>();
 	private anchors = new Map<string, Anchor>();
-	private runs = new Map<string, Run>();
+	private runs = new Map<string, AbortController>();
 	private scroll = new Map<string, Place>();
 	private readonly read: ReadContext;
 	private readonly generate: Generate;
@@ -197,21 +188,18 @@ export class SideStore {
 	stop = () => {
 		const t = this.find();
 		if (!t?.busy) return;
-		const run = this.runs.get(t.id);
+		this.runs.get(t.id)?.abort();
 		this.runs.delete(t.id);
-		run?.controller.abort();
-		this.change(t.id, halted(t, run?.own));
+		this.change(t.id, halted(t));
 	};
-	send = async (follow?: string) => {
+	send = async () => {
 		const t = this.find();
-		if (!t || t.busy || (!follow && !t.draft.trim() && !t.excerpts.length)) return;
-		// A follow-up of our own leaves what the person is writing alone.
-		const draft = follow ? "" : t.draft;
-		const excerpts = follow ? [] : t.excerpts;
+		if (!t || t.busy || (!t.draft.trim() && !t.excerpts.length)) return;
+		const { draft, excerpts } = t;
 		const controller = new AbortController();
-		this.runs.set(t.id, { controller, own: !follow });
-		const current = () => this.runs.get(t.id)?.controller === controller;
-		const question: Turn = { id: id(), role: "user", content: follow ?? draft.trim(), excerpts };
+		this.runs.set(t.id, controller);
+		const current = () => this.runs.get(t.id) === controller;
+		const question: Turn = { id: id(), role: "user", content: draft.trim(), excerpts };
 		const answer: Turn = { id: id(), role: "assistant", content: "" };
 		const turns = [...t.turns, question, answer];
 		this.change(t.id, {
@@ -219,7 +207,8 @@ export class SideStore {
 			turns,
 			busy: true,
 			error: undefined,
-			...(follow ? {} : { draft: "", excerpts: [] }),
+			draft: "",
+			excerpts: [],
 		});
 		let output = "";
 		try {
@@ -256,17 +245,13 @@ export class SideStore {
 			if (current()) this.runs.delete(t.id);
 		}
 	};
-	retry = () => {
-		const t = this.find();
-		void this.send(t && canContinue(t) ? "Continue from where you stopped." : undefined);
-	};
 	// Pi swaps the entire session tree when crossing the phone breakpoint.
 	// Transfer only settled data and snapshots; never reuse a hook or request from the old tree.
 	handOff() {
 		const state = {
 			...this.state,
 			tabs: this.state.tabs.map((t) => ({
-				...(t.busy ? halted(t, this.runs.get(t.id)?.own) : t),
+				...(t.busy ? halted(t) : t),
 				scroll: this.scroll.get(t.id),
 			})),
 		};
@@ -284,7 +269,7 @@ export class SideStore {
 		};
 	}
 	dispose = () => {
-		for (const { controller } of this.runs.values()) controller.abort();
+		for (const controller of this.runs.values()) controller.abort();
 		this.runs.clear();
 		for (const { controller } of this.anchors.values()) controller.abort();
 		this.anchors.clear();

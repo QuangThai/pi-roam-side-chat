@@ -78,10 +78,6 @@
 	user-select: text;
 	margin: 0;
 }
-.popup .paste {
-	width: 100%;
-	resize: none;
-}
 @media (width < 48rem), (pointer: coarse) {
 	.chip button {
 		min-height: 2.5rem;

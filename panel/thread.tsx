@@ -1,7 +1,6 @@
 import { Button } from "@earendil-works/elanor-react";
 import { ArrowDownwardIcon, ChatBubbleIcon, PageConnection, useRegistry } from "@earendil-works/pi-roam/v1/web";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { canContinue } from "../conversation/store.ts";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { Place } from "../conversation/types.ts";
 import { Action } from "./action.tsx";
 import { Composer } from "./composer.tsx";
@@ -37,22 +36,16 @@ export function Thread(p: PanelProps) {
 	const place = useRef(initial);
 	const last = tab.turns.at(-1);
 	const reopen = p.tabs.filter((t) => t.closed).at(-1);
-	const resume = canContinue(tab);
 	const connection = useRegistry(PageConnection);
 	const offline = tab.busy && connection !== undefined && connection !== "connected";
-	const { retry } = p;
-	const bottom = useCallback(() => {
+	function bottom() {
 		const el = viewport.current;
 		if (el) {
 			follow.current = true;
 			el.scrollTop = el.scrollHeight;
 			setAway(false);
 		}
-	}, []);
-	const again = useCallback(() => {
-		bottom();
-		retry();
-	}, [bottom, retry]);
+	}
 	useLayoutEffect(() => {
 		const el = viewport.current!;
 		if (initial) returnTo(el, initial);
@@ -108,14 +101,7 @@ export function Thread(p: PanelProps) {
 						</div>
 					)}
 					{tab.turns.map((turn) => (
-						<Message
-							key={turn.id}
-							turn={turn}
-							writing={turn === last && tab.busy}
-							main={p.main}
-							onSent={p.sentToMain}
-							onContinue={resume && turn === last ? again : undefined}
-						/>
+						<Message key={turn.id} turn={turn} writing={turn === last && tab.busy} />
 					))}
 					{tab.busy && last?.role !== "assistant" && <Waiting />}
 				</div>
@@ -144,8 +130,16 @@ export function Thread(p: PanelProps) {
 				{tab.error && (
 					<div className={s.error} role="alert">
 						<span>{tab.error}</span>
-						{!resume && !last?.cut && !tab.mustEdit && (
-							<Button hierarchy="secondary" disabled={tab.busy} onClick={again}>
+						{/* What failed is a draft again. Without one there is a cut-off reply, and nothing to send. */}
+						{!tab.mustEdit && !!(tab.draft.trim() || tab.excerpts.length) && (
+							<Button
+								hierarchy="secondary"
+								disabled={tab.busy}
+								onClick={() => {
+									bottom();
+									p.send();
+								}}
+							>
 								Retry
 							</Button>
 						)}

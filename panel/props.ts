@@ -20,13 +20,11 @@ export interface PanelProps {
 	hide(): void;
 	setDraft(text: string): void;
 	removeExcerpt(index: number): void;
-	addExcerpt(text: string): void;
 	send(): void;
 	stop(): void;
-	retry(): void;
 	main: MainAgent;
-	/** Something went to the main chat; `handedOff` is the tab whose draft went with it. */
-	sentToMain(handedOff?: Tab): void;
+	/** This tab went to the main chat, with its draft. */
+	handedOff(tab: Tab): void;
 	/** No `place`: the reader is at the end. */
 	saveScroll(id: string, place?: Place): void;
 }

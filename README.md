@@ -7,8 +7,7 @@ Each question is a separate request to the conversation's model and may cost mon
 ## Features
 
 - **Side questions:** ask in a split, full-width or floating panel, with several chats in tabs.
-- **Excerpts:** select text in the main conversation and choose **Ask in side chat**, or paste text with **+**.
-- **Send to main chat:** send a single answer to the main conversation.
+- **Excerpts:** select text in the main conversation and choose **Ask in side chat**.
 - **Hand off:** give the main agent a request together with the side chat as context.
 - **Queue:** while the main agent is working, wait for its run to finish or send the message now.
 
@@ -20,13 +19,11 @@ Each question is a separate request to the conversation's model and may cost mon
 - On a Pi with the [optional patch](#optional-btw-and-side-commands), type `/btw question` or `/side question`. The command alone opens the panel. If the current tab is busy or holds a draft, the question opens in a new tab.
 - **Enter** sends and **Shift+Enter** adds a line. On a touch screen, **Enter** adds a line and the button sends, as in the main chat.
 - **Stop** ends only the side answer. The text that arrived stays, and follow-up questions can refer to it. If nothing arrived, your question returns to the composer.
-- **Continue** asks for the rest of a reply that was stopped or cut off.
 
 ### Send work to the main agent
 
-- The reply icon under an answer opens **Send to main chat** for that answer.
 - **Hand off** in the side composer sends a request with the side chat's discussion. An unsent draft becomes the request.
-- Both show the text first, let you edit the message, and send only after you confirm.
+- It shows the text first, lets you edit the request, and sends only after you confirm.
 - While the main agent is working, **Queue** delivers the message after the current run ends. **Send now** delivers it at the agent's next step.
 
 ### Arrange the panel

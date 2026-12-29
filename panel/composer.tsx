@@ -3,9 +3,9 @@ import { ArrowUpwardIcon } from "@earendil-works/pi-roam/v1/web";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Action } from "./action.tsx";
 import s from "./composer.module.css";
-import { AddExcerpt, Excerpt } from "./excerpt.tsx";
+import { Excerpt } from "./excerpt.tsx";
+import { HandOff } from "./hand-off.tsx";
 import type { PanelProps } from "./props.ts";
-import { HandOff } from "./send-to-main.tsx";
 
 /** Pi's own test for a touch screen (transcript/touch.ts). */
 export const isTouch = () => matchMedia("(pointer: coarse)").matches;
@@ -86,9 +86,8 @@ export function Composer({ onSend, ...p }: PanelProps & { onSend(): void }) {
 						}
 					}}
 				/>
-				<AddExcerpt add={p.addExcerpt} question={input} />
 				<ModelLabel column={p.container} />
-				<span className={s.handoff}>{answered && <HandOff main={p.main} tab={tab} onSent={p.sentToMain} />}</span>
+				<span className={s.handoff}>{answered && <HandOff main={p.main} tab={tab} onSent={p.handedOff} />}</span>
 				{tab.busy ? (
 					<Action
 						label="Stop"
