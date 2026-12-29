@@ -104,7 +104,6 @@ export class SideStore {
 		const t = this.find();
 		if (!t || (question && (t.busy || t.draft || t.excerpts.length))) this.create();
 		else this.select(t.id);
-		if (this.state.layout === "mini") this.setLayout("split");
 		if (question) {
 			this.setDraft(question);
 			void this.send();
