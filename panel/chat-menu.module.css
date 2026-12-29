@@ -1,0 +1,21 @@
+.pick span,
+.pick small {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.menu {
+	max-width: min(88vw, 22rem);
+	max-height: min(60dvh, var(--available-height));
+	overflow: auto;
+}
+.pick {
+	display: grid;
+	gap: 2px;
+	min-width: 0;
+	text-align: start;
+}
+.pick small {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}
