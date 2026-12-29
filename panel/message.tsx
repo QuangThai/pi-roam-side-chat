@@ -26,7 +26,9 @@ function AnswerHeading({ depth, children }: MarkdownHeadingProps) {
 }
 // Color a block once it is whole, not on every delta.
 function AnswerCode(props: MarkdownCodeBlockProps) {
-	return <CodeBlock {...props} language={useMarkdownBlockOpen() ? null : props.language} />;
+	// Inkwell heads a block with this attribute, which it writes only for main's answers.
+	const named = { "data-quangthai-language": props.language || undefined };
+	return <CodeBlock {...props} {...named} language={useMarkdownBlockOpen() ? null : props.language} />;
 }
 const components = { ...imageLinks, heading: AnswerHeading, codeBlock: AnswerCode };
 
@@ -71,6 +73,7 @@ export const Message = memo(function Message({
 				<>
 					{content && <Answer text={content} writing={writing} />}
 					{writing && !content && <Waiting />}
+					{(stopped || cut) && <small className={s.muted}>{cut ? "Incomplete reply" : "Stopped"}</small>}
 					{content && !writing && (
 						<div className={s.actions}>
 							<CopyButton value={content} title="Copy" />
@@ -79,7 +82,6 @@ export const Message = memo(function Message({
 					)}
 				</>
 			)}
-			{(stopped || cut) && <small className={s.muted}>{cut ? "Incomplete reply" : "Stopped"}</small>}
 		</article>
 	);
 });
