@@ -4,7 +4,7 @@ User-visible changes to Side Chat (`quangthai.side-chat`).
 
 ## [0.1.0] - Unreleased
 
-Made for Pi Roam 1.11.0.
+Made for Pi Roam 1.11.0 and 1.12.0. The optional composer patch remains specific to 1.11.0.
 
 ### Fixed
 

@@ -1,6 +1,6 @@
 # Side Chat
 
-A side chat for [Pi Roam](https://www.npmjs.com/package/@earendil-works/pi-roam) **1.11.0** (`quangthai.side-chat`). Ask follow-up questions in a panel beside the main conversation without adding them to it, then hand the result to the main agent when you are ready.
+A side chat for [Pi Roam](https://www.npmjs.com/package/@earendil-works/pi-roam) **1.11.0 or 1.12.0** (`quangthai.side-chat`). Ask follow-up questions in a panel beside the main conversation without adding them to it, then hand the result to the main agent when you are ready.
 
 Each question is a separate request to the conversation's model and may cost money. The side chat has no tools.
 
@@ -13,7 +13,7 @@ Each question is a separate request to the conversation's model and may cost mon
 
 ## Install
 
-As owner of a Pi Roam **1.11.0** installation, review the source, then use **Add plugin** on the Plugins page with the repository URL, or run:
+As owner of a Pi Roam **1.11.0 or 1.12.0** installation, review the source, then use **Add plugin** on the Plugins page with the repository URL, or run:
 
 ```sh
 pi-roam plugin install https://github.com/QuangThai/pi-roam-side-chat.git
@@ -45,7 +45,7 @@ Follow Pi's prompts to load the plugin. Open a session with a main conversation 
 
 ## Optional `/btw` and `/side` commands
 
-Pi Roam 1.11.0 has no public hook that can hold back a command before it is submitted. `patches/pi-roam-1.11.0.patch` adds one to Pi's composer.
+The optional patch is for **1.11.0 only**. Do not apply it to 1.12.0. Pi Roam 1.11.0 has no public hook that can hold back a command before it is submitted. `patches/pi-roam-1.11.0.patch` adds one to Pi's composer.
 
 > [!WARNING]
 > Use `/btw` and `/side` only when Pi suggests them as you type. Without the patch, Pi sends them to the main agent as ordinary messages.
@@ -60,7 +60,7 @@ The lab below checks Pi's version and file hashes, then patches its own copy. It
 - **Requests:** at most 128,000 characters and 64 messages in, 8,192 tokens out (fewer if the model allows fewer), 180 seconds, and four concurrent questions per worker.
 - **Storage:** side chats live in memory. Reloading the page or leaving the session can lose them. Pi stores task metadata and usage, but not the text of side questions or answers.
 - **Messages to main:** these are ordinary messages from you. They are saved in the session, and the main agent may use its tools to act on them. A hand-off budgets about 60,000 characters for discussion, prioritizing recent turns and showing them in chronological order. Pending excerpts, separators and the request can make the final message longer.
-- **Not supported:** files, images, voice input and slash commands inside the panel. Only Pi Roam 1.11.0 is supported.
+- **Not supported:** files, images, voice input and slash commands inside the panel. The plugin targets Pi Roam 1.11.0 and 1.12.0.
 
 ## Development
 

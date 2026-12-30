@@ -6,6 +6,8 @@ After `npm ci`, run `npm run verify`. It stops on a failed check or test. TypeSc
 
 `npm run test:coverage` reruns both suites with Node's experimental V8 coverage. Read the line, branch and function columns **per suite**. Only loaded plugin files matching the include patterns are reported. Do not average these reports or treat them as whole-repository coverage. Inspect uncovered paths and add behavior tests before setting thresholds.
 
+Keep the development dependency on Pi Roam 1.11.0: the jsdom tests use `/v1/testing/page`, which 1.12.0 no longer exports. The runtime peer range also accepts 1.12.0. Validate that host separately with its plugin checker, TypeScript, logic tests and browser flows. For visual comparisons use the same host dependencies on both sides; Markdown rendering can differ across Pi versions.
+
 ## Browser verification without a lab
 
 Run `npm run verify:browser` after `npm ci` with an installed Chrome (or set `SIDE_CHAT_BROWSER=msedge` for Edge). The runner launches a fresh, headless Chromium profile, fails on page exceptions, assertion failures or a three-minute timeout, and closes its own browser. No server, account, model or saved profile is needed. Browser launch errors usually mean the requested channel isn't installed. Run individual suites to isolate failures:
