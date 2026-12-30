@@ -1,4 +1,6 @@
 .frame {
+	/* Only the host needs the split width. Do not invalidate every message style on each drag. */
+	--side-width: initial;
 	--surface: var(--th-canvas, var(--semantic-color-background-canvas));
 	--tone: var(--th-soft, var(--semantic-color-background-fill-secondary));
 	--ink: var(--th-text, var(--semantic-color-text-primary));

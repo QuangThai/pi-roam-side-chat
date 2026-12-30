@@ -76,6 +76,9 @@ npm ci
 npm run verify         # npm run check (TypeScript, Biome, plugin validation) + npm test
 npm run test:coverage  # Separate logic and jsdom reports
 npm run bench          # Compare with the checked-in baseline
+npm run verify:browser # Synthetic Chrome flows, screenshot comparison and axe
+npm run bench:browser  # React + DOM/layout timings and frame intervals
+npm run bench:memory   # Chromium lifecycle and forced-GC samples
 npm run test:e2e       # Optional: running lab, Chrome and interactive sign-in required
 npm run format         # Apply Biome's fixes
 ```

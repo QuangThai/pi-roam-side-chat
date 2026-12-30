@@ -1,0 +1,172 @@
+{
+	"source": "4907cba746d65c05e8ea31a2058827a896c0423f",
+	"dirty": true,
+	"machine": {
+		"node": "v26.15.1",
+		"os": "win32 10.0.26200 x64",
+		"cpu": "AMD Ryzen AI 5 340 w/ Radeon 840M",
+		"browser": "159.0.8154.113",
+		"viewport": {
+			"width": 1366,
+			"height": 768
+		}
+	},
+	"warmup": 3,
+	"samples": 20,
+	"results": {
+		"20 messages: reopen": {
+			"medianMs": 15.4,
+			"p95Ms": 19.5,
+			"frameMedianMs": 21.5,
+			"frameP95Ms": 25.8,
+			"longTasks": 0
+		},
+		"20 messages: input": {
+			"medianMs": 2.5,
+			"p95Ms": 3.7,
+			"frameMedianMs": 16.6,
+			"frameP95Ms": 17,
+			"longTasks": 0
+		},
+		"20 messages: resize": {
+			"medianMs": 4.6,
+			"p95Ms": 6.7,
+			"frameMedianMs": 16.6,
+			"frameP95Ms": 16.9,
+			"longTasks": 0
+		},
+		"20 messages: expand": {
+			"medianMs": 5.4,
+			"p95Ms": 6.4,
+			"frameMedianMs": 16.7,
+			"frameP95Ms": 17,
+			"longTasks": 0
+		},
+		"20 messages: stop before text": {
+			"medianMs": 4.1,
+			"p95Ms": 6.5,
+			"frameMedianMs": 16.6,
+			"frameP95Ms": 17,
+			"longTasks": 0
+		},
+		"100 messages: reopen": {
+			"medianMs": 43.5,
+			"p95Ms": 49.4,
+			"frameMedianMs": 57.5,
+			"frameP95Ms": 69.8,
+			"longTasks": 8
+		},
+		"100 messages: input": {
+			"medianMs": 2.7,
+			"p95Ms": 3.6,
+			"frameMedianMs": 16.6,
+			"frameP95Ms": 16.7,
+			"longTasks": 0
+		},
+		"100 messages: resize": {
+			"medianMs": 11.7,
+			"p95Ms": 13.4,
+			"frameMedianMs": 16.6,
+			"frameP95Ms": 24.9,
+			"longTasks": 0
+		},
+		"100 messages: expand": {
+			"medianMs": 13.3,
+			"p95Ms": 15.8,
+			"frameMedianMs": 16.7,
+			"frameP95Ms": 28.6,
+			"longTasks": 0
+		},
+		"100 messages: stop before text": {
+			"medianMs": 10.5,
+			"p95Ms": 13.3,
+			"frameMedianMs": 19.2,
+			"frameP95Ms": 22.3,
+			"longTasks": 0
+		},
+		"100 messages: select of 10": {
+			"medianMs": 22.9,
+			"p95Ms": 25.5,
+			"frameMedianMs": 27.7,
+			"frameP95Ms": 44.5,
+			"longTasks": 0
+		},
+		"100 messages: select of 30": {
+			"medianMs": 22.8,
+			"p95Ms": 30.3,
+			"frameMedianMs": 39.9,
+			"frameP95Ms": 45.6,
+			"longTasks": 0
+		},
+		"300 messages: reopen": {
+			"medianMs": 111.4,
+			"p95Ms": 124.4,
+			"frameMedianMs": 151.5,
+			"frameP95Ms": 183.8,
+			"longTasks": 20
+		},
+		"300 messages: input": {
+			"medianMs": 2.9,
+			"p95Ms": 4.2,
+			"frameMedianMs": 16.7,
+			"frameP95Ms": 17.6,
+			"longTasks": 0
+		},
+		"300 messages: resize": {
+			"medianMs": 28.9,
+			"p95Ms": 33.7,
+			"frameMedianMs": 34.3,
+			"frameP95Ms": 62.5,
+			"longTasks": 4
+		},
+		"300 messages: expand": {
+			"medianMs": 29.5,
+			"p95Ms": 33.1,
+			"frameMedianMs": 37,
+			"frameP95Ms": 68.4,
+			"longTasks": 7
+		},
+		"300 messages: stop before text": {
+			"medianMs": 26.5,
+			"p95Ms": 32,
+			"frameMedianMs": 29.5,
+			"frameP95Ms": 35.8,
+			"longTasks": 0
+		},
+		"100 messages: stream batches of 1": {
+			"medianMs": 3.1,
+			"p95Ms": 4.2,
+			"frameMedianMs": 16.7,
+			"frameP95Ms": 17.1,
+			"longTasks": 0
+		},
+		"100 messages: stream 8K": {
+			"medianMs": 3.4,
+			"p95Ms": 4.6,
+			"frameMedianMs": 16.5,
+			"frameP95Ms": 16.9,
+			"longTasks": 0
+		},
+		"100 messages: stream 32K": {
+			"medianMs": 6.3,
+			"p95Ms": 9,
+			"frameMedianMs": 16.5,
+			"frameP95Ms": 16.8,
+			"longTasks": 0
+		},
+		"100 messages: stream 64K": {
+			"medianMs": 10.8,
+			"p95Ms": 15.9,
+			"frameMedianMs": 16.6,
+			"frameP95Ms": 24.2,
+			"longTasks": 0
+		},
+		"100 messages: stream batches of 4": {
+			"medianMs": 3,
+			"p95Ms": 3.7,
+			"frameMedianMs": 16.7,
+			"frameP95Ms": 17.3,
+			"longTasks": 0
+		}
+	}
+}

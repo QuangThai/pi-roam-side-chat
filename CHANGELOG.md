@@ -6,6 +6,11 @@ User-visible changes to Side Chat (`quangthai.side-chat`).
 
 Made for Pi Roam 1.11.0.
 
+### Fixed
+
+- Avoid cutting a surrogate pair at the excerpt preview and streamed response limits.
+- Reduce style recalculation when dragging the split divider in long side chats.
+
 ### Added
 
 - Ask follow-ups in a panel beside the main conversation. Each question is a separate request to the conversation's

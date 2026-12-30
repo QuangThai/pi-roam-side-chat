@@ -23,7 +23,13 @@
 		"lab": "node scripts/runtime.mjs && node scripts/lab.mjs",
 		"test:coverage": "node scripts/tests.mjs coverage",
 		"test:e2e": "node scripts/e2e.mjs",
-		"bench": "node scripts/bench.mjs"
+		"bench": "node scripts/bench.mjs",
+		"test:browser": "node scripts/browser/run.mjs flows",
+		"test:visual": "node scripts/browser/run.mjs visual",
+		"test:a11y": "node scripts/browser/run.mjs a11y",
+		"verify:browser": "node scripts/browser/run.mjs all",
+		"bench:browser": "node scripts/browser/run.mjs profile",
+		"bench:memory": "node scripts/browser/run.mjs memory"
 	},
 	"exports": {
 		"./contract.ts": "./contract.ts"
@@ -37,6 +43,7 @@
 		"@testing-library/dom": "10.4.2",
 		"@testing-library/user-event": "14.6.14",
 		"@types/node": "22.19.19",
+		"axe-core": "4.14.1",
 		"jsdom": "31.0.1",
 		"playwright-core": "1.66.1",
 		"typescript": "^5.9.3"

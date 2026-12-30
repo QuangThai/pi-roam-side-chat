@@ -30,7 +30,7 @@ if (["prepare", "start", "apply"].includes(verb)) {
 	}
 	// Copy only published topics, never local references or verification artifacts.
 	mkdirSync(resolve(plugin, "docs"), { recursive: true });
-	for (const name of ["architecture.md", "testing.md", "performance.md", "benchmark.json"])
+	for (const name of ["architecture.md", "testing.md", "performance.md", "benchmark.json", "browser-benchmark.json"])
 		cpSync(resolve("docs", name), resolve(plugin, "docs", name));
 }
 if (verb === "prepare") console.log("Prepared .lab. No running Pi was changed.");

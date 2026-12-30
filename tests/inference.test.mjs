@@ -45,7 +45,8 @@ async function run(stopReason, output, cancel = false) {
 		(value) => accounted.push(value),
 	);
 	assert.deepEqual(accounted, [response]);
-	assert.deepEqual(updates, cancel ? [] : [output.slice(0, 128000)]);
+	const prefix = output.slice(0, 128000);
+	assert.deepEqual(updates, cancel ? [] : [prefix.isWellFormed() ? prefix : prefix.slice(0, -1)]);
 	return answer;
 }
 test("inference bounds progress and final text and marks token or character limits", async () => {
@@ -55,4 +56,10 @@ test("inference bounds progress and final text and marks token or character limi
 test("aborted or failed inference accounts usage without returning a final answer", async () => {
 	assert.deepEqual(await run("stop", "late", true), { status: "failed", text: "" });
 	assert.deepEqual(await run("error", "partial"), { status: "failed", text: "" });
+});
+test("truncation never leaves half an emoji in progress or final output", async () => {
+	const result = await run("stop", `${"x".repeat(127999)}🧪`);
+	assert.equal(result.status, "length");
+	assert.equal(result.text.length, 127999);
+	assert(result.text.isWellFormed());
 });
