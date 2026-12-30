@@ -28,6 +28,10 @@ if (["prepare", "start", "apply"].includes(verb)) {
 		if (/\.(tsx?|md)$/.test(file) || ["plugin.json", "package.json", "LICENSE", ...folders].includes(file))
 			cpSync(file, resolve(plugin, file), { recursive: true });
 	}
+	// Copy only published topics, never local references or verification artifacts.
+	mkdirSync(resolve(plugin, "docs"), { recursive: true });
+	for (const name of ["architecture.md", "testing.md", "performance.md", "benchmark.json"])
+		cpSync(resolve("docs", name), resolve(plugin, "docs", name));
 }
 if (verb === "prepare") console.log("Prepared .lab. No running Pi was changed.");
 else

@@ -251,3 +251,87 @@ test("a question that is too long asks for an edit, which clears the error", asy
 	assert.equal(tab().mustEdit, false);
 	store.dispose();
 });
+
+test("closing 100 unused tabs cancels their reads without disturbing the original draft", () => {
+	const reads = [];
+	const store = new SideStore(async (signal) => {
+		reads.push(signal);
+		return "";
+	}, assert.fail);
+	store.open();
+	store.setDraft("keep");
+	const original = store.get().active;
+	for (let i = 0; i < 100; i++) {
+		store.create();
+		store.close(store.get().active);
+	}
+	assert.equal(store.get().active, original);
+	assert.deepEqual(
+		store.get().tabs.map((t) => t.draft),
+		["keep"],
+	);
+	assert.equal(reads.length, 101);
+	assert.ok(reads.slice(1).every((s) => s.aborted));
+	assert.ok(!reads[0].aborted);
+	store.dispose();
+	assert.ok(reads[0].aborted);
+});
+
+test("disposing four streams ignores late updates, failures and completion", async () => {
+	const { store, calls } = setup();
+	const pending = [];
+	for (let i = 0; i < 4; i++) {
+		store.create();
+		store.setDraft(`request ${i}`);
+		pending.push(store.send());
+	}
+	await tick();
+	assert.equal(calls.length, 4);
+	for (const call of calls) call.text("partial");
+	store.dispose();
+	const reset = store.get();
+	for (const [i, call] of calls.entries()) {
+		assert.ok(call.signal.aborted);
+		call.text("late");
+		if (i % 2) call.reject(new Error("late failure"));
+		else call.resolve();
+	}
+	await Promise.all(pending);
+	assert.equal(store.get(), reset);
+	assert.equal(reset.tabs.length, 0);
+});
+
+test("a failed snapshot is retried before sending, never replaced by empty context", async () => {
+	let reads = 0;
+	const sent = [];
+	const store = new SideStore(
+		async () => {
+			if (!reads++) throw new Error("offline");
+			return "fresh";
+		},
+		async (messages, _, text) => {
+			sent.push(messages);
+			text("ok");
+		},
+	);
+	store.open();
+	store.setDraft("retry me");
+	await store.send();
+	assert.equal(sent.length, 0);
+	assert.equal(store.get().tabs[0].draft, "retry me");
+	await store.send();
+	assert.equal(reads, 2);
+	assert.match(sent[0][0].content, /fresh.*\nretry me/);
+	store.dispose();
+});
+
+test("resize clamps to panel limits, ignores invalid input and respects unsubscribe", () => {
+	const { store } = setup();
+	const seen = [];
+	const unsubscribe = store.subscribe(() => seen.push(store.get().ratio));
+	for (const n of [0, NaN, 45, Infinity, 100]) store.resize(n);
+	unsubscribe();
+	store.resize(50);
+	assert.deepEqual(seen, [25, 45, 75]);
+	store.dispose();
+});

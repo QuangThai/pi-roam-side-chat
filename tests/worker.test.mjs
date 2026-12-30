@@ -73,3 +73,47 @@ test("isolated worker uses authorized models without saving a turn", { timeout: 
 		await durable.close(ctx);
 	}
 });
+
+test("worker rejects invalid requests, caps concurrent jobs and releases slots after failure", async () => {
+	let serve;
+	worker.setup(
+		{
+			serve: (_, factory) => {
+				serve = factory;
+			},
+		},
+		{ contribute: () => {} },
+	);
+	const gate = Promise.withResolvers();
+	const session = "test";
+	const harness = { ready: () => gate.promise };
+	const make = () =>
+		serve(
+			{ session, conversation: "main" },
+			{},
+			{},
+			{
+				registry: (token) => ({
+					value: token === WorkerRuntime ? { session } : token === SessionHarness ? harness : undefined,
+				}),
+				writable: () => ({ set: assert.fail }),
+			},
+		);
+	const person = Object.defineProperty(withAbortSignal(AbortSignal.timeout(5000), ctx), "principal", {
+		value: { kind: "person" },
+	});
+	const question = { role: "user", content: "sample" };
+	const ask = () => make().ask({ messages: [question] }, person);
+	for (const messages of [
+		[{ role: "assistant", content: "x" }],
+		[question, { role: "assistant", content: "x" }],
+		[question, { role: "user", content: "x".repeat(128000) }],
+	]) {
+		assert.equal((await make().ask({ messages }, person)).status, "invalid");
+	}
+	const running = Array.from({ length: 4 }, ask);
+	assert.equal((await ask()).status, "busy");
+	gate.reject(new Error("offline"));
+	for (const answer of await Promise.all(running)) assert.equal(answer.status, "failed");
+	assert.equal((await ask()).status, "failed");
+});

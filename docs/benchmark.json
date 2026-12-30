@@ -1,0 +1,62 @@
+{
+	"source": "452058dcbbc070673a216e54721b0c4b3fb9f64a",
+	"machine": {
+		"node": "v26.15.1",
+		"os": "win32 10.0.26200 x64",
+		"cpu": "AMD Ryzen AI 5 340 w/ Radeon 840M"
+	},
+	"warmup": 10,
+	"samples": 50,
+	"results": {
+		"snapshot-100": {
+			"batch": 1,
+			"medianMs": 1.8674,
+			"p95Ms": 2.2585
+		},
+		"snapshot-500": {
+			"batch": 1,
+			"medianMs": 1.9025,
+			"p95Ms": 3.1545
+		},
+		"snapshot-1000": {
+			"batch": 1,
+			"medianMs": 1.814,
+			"p95Ms": 2.1943
+		},
+		"redact-1900": {
+			"batch": 1,
+			"medianMs": 1.5563,
+			"p95Ms": 1.9188
+		},
+		"request-500": {
+			"batch": 50,
+			"medianMs": 0.02621,
+			"p95Ms": 0.03775
+		},
+		"handoff-500": {
+			"batch": 150,
+			"medianMs": 0.00964,
+			"p95Ms": 0.01467
+		},
+		"select-100-tabs": {
+			"batch": 10,
+			"medianMs": 0.14003,
+			"p95Ms": 0.21106
+		},
+		"stream-100": {
+			"batch": 100,
+			"medianMs": 0.01581,
+			"p95Ms": 0.02625
+		},
+		"stream-1000": {
+			"batch": 10,
+			"medianMs": 0.1109,
+			"p95Ms": 0.14716
+		},
+		"stream-10000": {
+			"batch": 1,
+			"medianMs": 1.0483,
+			"p95Ms": 1.5458
+		}
+	}
+}

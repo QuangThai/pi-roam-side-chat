@@ -15,7 +15,7 @@ Made for Pi Roam 1.11.0.
   a button that appears when a chat is closed or its tab is out of view.
 - Show the panel split, expanded or floating. It opens again in the layout and at the place you left. Drag it or use the arrow keys to move and resize it.
 - Attach excerpts: select text in the main conversation and choose **Ask in side chat**.
-- **Hand off** sends a request with the whole side chat for the main agent to act on. It shows the text first and sends
+- **Hand off** sends a request with the most recent discussion (about 60,000 characters) for the main agent to act on. It shows the text first and sends
   only when confirmed. While the main agent is working,
   **Queue** waits for its run to end and **Send now** reaches it at its next step.
 - Stop an answer and ask about the part that arrived. A question stopped before any
